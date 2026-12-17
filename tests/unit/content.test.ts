@@ -4,6 +4,7 @@ import { SCENE_IDS } from "@/config/journey";
 import { tokens } from "@/config/tokens";
 import { CAPTIONS } from "@/content/captions";
 import { DEEPER } from "@/content/deeper";
+import { EXPERIMENTS } from "@/content/experiments";
 import { FACTS, SOURCES, type Fact } from "@/content/facts";
 import { renderTokensCss } from "@/lib/tokens/renderCss";
 
@@ -38,7 +39,7 @@ describe("content", () => {
   });
 
   it("never claims statistics, latency or server names", () => {
-    const all = JSON.stringify({ CAPTIONS, DEEPER });
+    const all = JSON.stringify({ CAPTIONS, DEEPER, EXPERIMENTS });
     expect(all).not.toMatch(/\b\d+\s?(ms|milliseconds|billion|million)\b/i);
   });
 });

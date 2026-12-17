@@ -88,6 +88,9 @@ export const MILESTONES = {
   leaveShelf: 6.75,
   /** Scene 6 with the switch set to online: leaves without waiting. */
   leaveOnline: 6.4,
+  /** Scene 6 with the switch set to offline: your friend stays offline until late in the scene, then it leaves. */
+  friendOnlineLate: 6.88,
+  leaveLate: 6.92,
   /** Scene 7: lands in your friend's phone; the delivery receipt runs home; second tick. */
   arriveFriend: 7.4,
   delivered: 7.6,

@@ -75,7 +75,7 @@ export const FACTS = {
   "transport.noise": { claim: "Between the app and the server, everything also travels inside a second encrypted channel: Noise Pipes with Curve25519, AES-GCM and SHA-256.", status: "documented", sources: ["WP", "NOISE"] },
   "transport.metadata": { claim: "That outer channel hides metadata from people watching the network. The server opens it, so the server sees delivery details but never the locked contents.", status: "simplified", sources: ["WP"], note: "The white paper lists the channel's properties; the two-layer explanation is ours." },
   "network.path": { claim: "On the way: Wi-Fi or mobile signal, then fibre, to a data centre.", status: "general-knowledge", sources: [], note: "Illustrative. No WhatsApp network topology is claimed." },
-  "server.design": { claim: "WhatsApp's internal server design is not public, so the data hall shown is an illustration.", status: "general-knowledge", sources: ["WP"], note: "The white paper covers encryption, not server architecture." },
+  "server.design": { claim: "WhatsApp's internal server design is not public, so the data hall and the file store shown are illustrations.", status: "general-knowledge", sources: ["WP"], note: "The white paper covers encryption, not server architecture." },
   "server.cantRead": { claim: "Nobody in between, not WhatsApp and not Meta, can read the contents.", status: "documented", sources: ["WP"] },
   "server.label": { claim: "The server knows which account and device a message is for, because it has to deliver it.", status: "simplified", sources: ["WP"], note: "We do not list any other metadata fields." },
 
@@ -86,8 +86,11 @@ export const FACTS = {
   "unlock.verify": { claim: "The receiving phone checks the HMAC seal before decrypting; a changed message is rejected.", status: "simplified", sources: ["WP"], note: "Verify-then-decrypt is documented for attachments; HMAC-SHA256 authentication is documented for messages." },
   "unlock.discard": { claim: "Used message keys are thrown away, which is what protects earlier messages.", status: "documented", sources: ["WP"] },
 
-  "exp.media": { claim: "A photo is encrypted with its own random keys and uploaded to a blob store; the message carries the keys, a hash and a pointer.", status: "documented", sources: ["WP"] },
+  "exp.network": { claim: "Without a connection the message shows a clock; the app keeps it and sends it again once it can.", status: "general-knowledge", sources: ["TICKS"], note: "The clock and its link to connectivity are documented; retrying is general practice. The retry count on screen is illustrative." },
+  "exp.media": { claim: "A photo is encrypted with its own new random keys (AES-256 in CBC mode, with HMAC-SHA256) and uploaded to a blob store; the message carries the keys, a SHA-256 hash of the encrypted file and a pointer to it.", status: "documented", sources: ["WP"] },
+  "exp.media.open": { claim: "Your friend's phone decrypts the message, downloads the encrypted file, checks its SHA-256 hash and its MAC, and only then decrypts it.", status: "documented", sources: ["WP"] },
   "exp.group": { claim: "In a group, your phone first sends each member's device a Sender Key over the one-to-one sessions; after that each message is encrypted once and the server fans that one copy out.", status: "documented", sources: ["WP"] },
+  "exp.group.leave": { claim: "When someone leaves the group, every member clears their Sender Key and starts again.", status: "documented", sources: ["WP"] },
   "exp.devices": { claim: "A linked laptop has its own keys and gets its own copy, and so do your own other devices.", status: "documented", sources: ["WP"] },
 
   "demo.what": { claim: "This site really encrypts your text in your browser with throwaway keys (AES-256-CBC plus HMAC-SHA256), shows the real ciphertext, then verifies and decrypts it.", status: "documented", sources: [], note: "About this site's own code (lib/crypto/demo.ts), covered by unit tests." },

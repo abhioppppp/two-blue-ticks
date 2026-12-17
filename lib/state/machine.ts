@@ -57,12 +57,21 @@ export function smooth(t: number): number {
 
 /**
  * The online switch. `null` (untouched): your friend is offline until the scripted moment in scene 6, so scrolling
- * on shows both cases. `true`: online now, so the capsule leaves without waiting on the shelf.
+ * on shows both cases. `true`: online now, so the capsule leaves without waiting on the shelf. `false`: switched
+ * off, so your friend stays offline until late in scene 6; scrolling on still delivers the message.
  */
 export type OnlineOverride = boolean | null;
 
+/** When the capsule leaves the server for your friend's phone. */
 export function leaveAt(override: OnlineOverride): number {
-  return override === true ? M.leaveOnline : M.leaveShelf;
+  if (override === true) return M.leaveOnline;
+  return override === false ? M.leaveLate : M.leaveShelf;
+}
+
+/** Whether your friend's phone is online. The switch, the phone's screen and the shelf all read this. */
+export function friendOnlineAt(j: number, override: OnlineOverride): boolean {
+  if (override === true) return true;
+  return j >= (override === false ? M.friendOnlineLate : M.friendOnline);
 }
 
 export function stateAt(j: number, override: OnlineOverride): MessageState {
@@ -120,8 +129,8 @@ export function snapshot(jRaw: number, override: OnlineOverride): Snapshot {
     carrier: j < M.seal || j >= M.decrypted ? "slip" : "capsule",
     route: routeAt(j, override),
     receipt: receiptAt(j),
-    friendOnline: override === true || j >= M.friendOnline,
-    onShelf: state === "queued" || (override !== true && j >= M.toShelf && j < M.leaveShelf),
+    friendOnline: friendOnlineAt(j, override),
+    onShelf: override !== true && j >= M.toShelf && j < leaveAt(override),
   };
 }
 

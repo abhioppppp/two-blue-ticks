@@ -1,10 +1,7 @@
 "use client";
 
-import { SCENE_IDS } from "@/config/journey";
-import { CAPTIONS } from "@/content/captions";
 import { UI } from "@/content/ui";
 import { SAMPLE_LABEL, SIMULATION_LABEL } from "@/lib/crypto/demo";
-import { scrollToScene } from "@/lib/animation/scroll";
 import { setOnline } from "@/lib/message/actions";
 import { useJourneyStore } from "@/stores/journey";
 import { useMessageStore } from "@/stores/message";
@@ -29,9 +26,14 @@ export function CipherBlock() {
   );
 }
 
-/** Scene 6: what happens if your friend is offline, or online. */
+/**
+ * Scene 6: is your friend online? The switch shows the real state (snapshot.friendOnline), so it flips on by itself
+ * when your friend comes online in the story. On: online now. Off: stays offline until late in the scene.
+ */
 export function OnlineSwitch() {
-  const online = useMessageStore((s) => s.override === true);
+  const online = useJourneyStore((s) => s.snap.friendOnline);
+  const chosen = useMessageStore((s) => s.override === true);
+  const note = !online ? UI.onlineOff : chosen ? UI.onlineOn : UI.onlineWoke;
   return (
     <div className="mt-3 flex items-start gap-3">
       <button
@@ -53,8 +55,8 @@ export function OnlineSwitch() {
         <p id="online-label" className="font-semibold text-ink">
           {UI.onlineLabel}: {online ? "on" : "off"}
         </p>
-        <p id="online-desc" className="text-ink-soft">
-          {online ? UI.onlineOn : UI.onlineOff}
+        <p id="online-desc" className="text-ink-soft" aria-live="polite">
+          {note}
         </p>
       </div>
     </div>
@@ -80,24 +82,5 @@ export function OpenResult() {
       )}
       <p className="mt-1.5 text-xs text-ink-soft">{SIMULATION_LABEL}</p>
     </div>
-  );
-}
-
-/** Scene 10: every stop, to watch any part again. */
-export function StopList() {
-  return (
-    <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Stops">
-      {SCENE_IDS.slice(0, -1).map((id, i) => (
-        <li key={id}>
-          <button
-            type="button"
-            onClick={() => scrollToScene(id)}
-            className="min-h-9 rounded-pill bg-plaster px-3 text-sm text-ink ring-1 ring-line hover:ring-graphite"
-          >
-            <span className="text-ink-soft">{i + 1}</span> {CAPTIONS[id].name}
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }

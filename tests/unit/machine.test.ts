@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { J_MAX, MILESTONES as M } from "@/config/journey";
-import { routeAt, snapshot, stateAt, ticksAt, whoAt, type MessageState } from "@/lib/state/machine";
+import { friendOnlineAt, leaveAt, routeAt, snapshot, stateAt, ticksAt, whoAt, type MessageState } from "@/lib/state/machine";
 
 const ORDER: MessageState[] = ["draft", "sealed", "inTransit", "onServer", "queued", "delivered", "decrypted", "read"];
 const rank = (s: MessageState, secondLeg: boolean) => (s === "inTransit" && secondLeg ? 4.5 : ORDER.indexOf(s));
 
 describe("state machine", () => {
   it("walks the states in order for both online settings", () => {
-    for (const override of [null, true] as const) {
+    for (const override of [null, true, false] as const) {
       let prev = -1;
       for (let j = 0; j <= J_MAX; j += 0.001) {
         const s = stateAt(j, override);
@@ -47,7 +47,7 @@ describe("state machine", () => {
   });
 
   it("keeps ticks, who and state consistent everywhere", () => {
-    for (const override of [null, true] as const) {
+    for (const override of [null, true, false] as const) {
       for (let j = 0; j <= J_MAX; j += 0.002) {
         const s = snapshot(j, override);
         if (s.state === "draft") expect(s.who).toBe("you");
@@ -62,7 +62,7 @@ describe("state machine", () => {
   });
 
   it("moves along the route monotonically and lands at the right stops", () => {
-    for (const override of [null, true] as const) {
+    for (const override of [null, true, false] as const) {
       let prev = 0;
       for (let j = 0; j <= J_MAX; j += 0.002) {
         const r = routeAt(j, override);
@@ -71,6 +71,23 @@ describe("state machine", () => {
       }
       expect(routeAt(M.serverReceived, override)).toBe(0.5);
       expect(routeAt(M.delivered, override)).toBe(1);
+    }
+  });
+
+  it("switched off, keeps your friend offline until late in scene 6, then still delivers", () => {
+    expect(friendOnlineAt(M.friendOnline + 0.01, false)).toBe(false);
+    expect(stateAt(M.leaveShelf + 0.01, false)).toBe("queued");
+    expect(friendOnlineAt(M.friendOnlineLate, false)).toBe(true);
+    expect(stateAt(M.leaveLate, false)).toBe("inTransit");
+    expect(leaveAt(false)).toBeLessThan(M.arriveFriend);
+    expect(stateAt(M.delivered, false)).toBe("delivered");
+  });
+
+  it("the friend comes online before the capsule leaves, in every case", () => {
+    for (const override of [null, true, false] as const) {
+      expect(friendOnlineAt(leaveAt(override), override)).toBe(true);
+      const s = snapshot(leaveAt(override) - 0.001, override);
+      expect(s.onShelf).toBe(override !== true);
     }
   });
 

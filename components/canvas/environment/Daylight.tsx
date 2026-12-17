@@ -8,6 +8,7 @@ import { daylight } from "@/config/tokens";
 import { cameraRig } from "@/lib/camera/rig";
 import { journey } from "@/lib/journey/runtime";
 import { smooth } from "@/lib/state/machine";
+import { updateShadowDetail } from "@/lib/three/shadowDetail";
 
 const SUN_OFFSET = { x: -12, y: 22, z: 15 };
 
@@ -52,7 +53,10 @@ export function Daylight() {
     };
   }, [scene, c, lightTarget]);
 
+  const camera = useThree((s) => s.camera);
+
   useFrame(() => {
+    updateShadowDetail(scene, camera, cameraRig.target);
     const j = journey.j;
     const t = smooth(j / J_MAX);
     c.sky.lerpColors(c.skyA, c.skyB, t);

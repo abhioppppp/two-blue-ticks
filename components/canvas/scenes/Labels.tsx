@@ -8,6 +8,7 @@ import type { SceneId } from "@/config/journey";
 import { WORLD, type Vec3 } from "@/config/world";
 import { SCENE_LABELS } from "@/content/ui";
 import { scrollToScene } from "@/lib/animation/scroll";
+import { experiment } from "@/lib/experiments/runtime";
 import { journey } from "@/lib/journey/runtime";
 
 /** When the camera is wide enough to need names on things. */
@@ -36,12 +37,14 @@ export function Labels() {
   const els = useRef<(HTMLElement | null)[]>([]);
   useFrame(() => {
     const j = journey.j;
-    const wide = wideShot(j);
-    const overview = j >= 10.2;
+    // An experiment names its own places (components/canvas/experiments).
+    const quiet = experiment.id !== null;
+    const wide = wideShot(j) && !quiet;
+    const overview = j >= 10.2 && !quiet;
     PLACES.forEach((p, i) => {
       const el = els.current[i];
       if (!el) return;
-      const on = p.during ? j >= p.during[0] && j < p.during[1] : p.overviewOnly ? overview : wide;
+      const on = p.during ? !quiet && j >= p.during[0] && j < p.during[1] : p.overviewOnly ? overview : wide;
       el.style.opacity = on ? "1" : "0";
       el.style.visibility = on ? "visible" : "hidden";
       el.tabIndex = overview ? 0 : -1;

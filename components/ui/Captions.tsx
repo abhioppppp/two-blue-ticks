@@ -3,9 +3,11 @@
 import { SCENE_IDS, type SceneId } from "@/config/journey";
 import { CAPTIONS } from "@/content/captions";
 import { UI } from "@/content/ui";
+import { useExperimentStore } from "@/stores/experiment";
 import { useJourneyStore } from "@/stores/journey";
 import { Composer } from "./Composer";
-import { CipherBlock, OnlineSwitch, OpenResult, StopList } from "./SceneExtras";
+import { ExperimentCard, ExperimentList } from "./Experiments";
+import { CipherBlock, OnlineSwitch, OpenResult } from "./SceneExtras";
 
 const EXTRAS: Partial<Record<SceneId, () => React.ReactNode>> = {
   type: () => <Composer />,
@@ -13,17 +15,18 @@ const EXTRAS: Partial<Record<SceneId, () => React.ReactNode>> = {
   server: () => <CipherBlock />,
   offline: () => <OnlineSwitch />,
   unlock: () => <OpenResult />,
-  journey: () => <StopList />,
+  journey: () => <ExperimentList />,
 };
 
 /**
  * The scene caption: headline, one sentence and Go deeper, lower left on desktop and a bottom sheet on mobile.
  * All eleven cards are stacked in one grid cell; only the current scene's card is visible and focusable. The same
  * words are in each scene's section for screen readers, so these visible copies are hidden from them, apart from
- * the controls.
+ * the controls. While an experiment runs, its card takes the overview caption's place.
  */
 export function Captions() {
   const active = useJourneyStore((s) => s.snap.sceneIndex);
+  const experiment = useExperimentStore((s) => s.active !== null);
   const open = (id: SceneId) => useJourneyStore.setState({ deeper: id });
 
   return (
@@ -33,7 +36,7 @@ export function Captions() {
     >
       {SCENE_IDS.map((id, i) => {
         const c = CAPTIONS[id];
-        const on = i === active;
+        const on = i === active && !experiment;
         const Extra = EXTRAS[id];
         return (
           <article
@@ -68,6 +71,14 @@ export function Captions() {
           </article>
         );
       })}
+      <article
+        data-on={experiment}
+        inert={!experiment}
+        aria-label="Experiment"
+        className="fade pointer-events-auto self-end rounded-lg bg-glass/95 px-5 pt-4 pb-3 shadow-[0_18px_40px_-18px_rgb(74_79_85/0.45)] ring-1 ring-line/60 backdrop-blur-sm [grid-area:1/1] data-[on=false]:translate-y-3 md:px-6 md:pt-5"
+      >
+        <ExperimentCard />
+      </article>
     </aside>
   );
 }

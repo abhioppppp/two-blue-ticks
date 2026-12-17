@@ -73,8 +73,9 @@ export function ensureOpened(): void {
   );
 }
 
+/** Scene 6 switch: on = online now; off = stays offline until late in the scene (DECISIONS.md D-67). */
 export function setOnline(online: boolean): void {
-  useMessageStore.setState({ override: online ? true : null });
+  useMessageStore.setState({ override: online });
 }
 
 /** Replay: back to an empty draft and the scripted story. */

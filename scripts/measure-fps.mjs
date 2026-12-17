@@ -5,6 +5,7 @@
 //   node scripts/measure-fps.mjs http://localhost:3210 mobile4x    (390×844, DPR 2, CPU throttled 4×: a proxy, not a phone)
 // After a warm-up pass, scrolls each scene at a constant rate for 8 s and reports frames per second, median, p95 and
 // worst frame times, the slow frames with their journey position, and draw calls and triangles at four moments.
+// Then plays each "Try to break it" experiment on the overview and reports the same, with the most draw calls seen.
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("@playwright/test");
@@ -99,5 +100,52 @@ out.lockAgain = await sweep(3.0, 4.0, 8);
 // The whole journey after Send, scene 1 to the overview, at one scene every 3 s.
 out.journey = await sweep(1.0, 10.95, 30);
 out.stats = [await statsAt(3.35), await statsAt(3.62), await statsAt(5.15), await statsAt(5.42)];
+
+/** Plays one experiment from the overview for `seconds`, sampling frame times and render stats every frame. */
+async function experimentRun(id, seconds) {
+  await page.click(`[data-testid=exp-${id}]`);
+  await page.waitForTimeout(300);
+  if (id === "network") setTimeout(() => page.click("[data-testid=exp-primary]").catch(() => {}), 1200);
+  const r = await page.evaluate(async (seconds) => {
+    const times = [];
+    let calls = 0;
+    let triangles = 0;
+    await new Promise((resolve) => {
+      const t0 = performance.now();
+      const step = (t) => {
+        times.push(t);
+        const s = window.__tbt.render();
+        calls = Math.max(calls, s.calls);
+        triangles = Math.max(triangles, s.triangles);
+        if (t - t0 >= seconds * 1000) return resolve();
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    const dts = times.slice(1).map((t, i) => t - times[i]).sort((x, z) => x - z);
+    const dur = (times[times.length - 1] - times[0]) / 1000;
+    const pct = (p) => dts[Math.min(dts.length - 1, Math.floor(p * dts.length))];
+    return {
+      fps: +(dts.length / dur).toFixed(1),
+      p95Ms: +pct(0.95).toFixed(1),
+      worstMs: +dts[dts.length - 1].toFixed(1),
+      over33ms: dts.filter((d) => d > 33.4).length,
+      maxCalls: calls,
+      maxTriangles: triangles,
+    };
+  }, seconds);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(600);
+  return r;
+}
+
+await page.evaluate(() => {
+  const top = document.getElementById("journey").getBoundingClientRect().top + window.scrollY;
+  const end = document.getElementById("journey-end").getBoundingClientRect().top + window.scrollY - window.innerHeight;
+  window.scrollTo({ top: top + (end - top) * 0.8, behavior: "instant" });
+});
+await page.waitForTimeout(2500);
+out.experiments = {};
+for (const [id, seconds] of [["network", 8], ["photo", 15], ["group", 16], ["laptop", 11]]) out.experiments[id] = await experimentRun(id, seconds);
 console.log(JSON.stringify(out, null, 2));
 await browser.close();

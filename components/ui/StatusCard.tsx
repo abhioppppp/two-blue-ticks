@@ -1,16 +1,22 @@
 "use client";
 
-import { TICK_TEXT, WHO_LABEL, WHO_TEXT } from "@/content/ui";
+import { TICK_TEXT, WHO_GROUP, WHO_LABEL, WHO_TEXT } from "@/content/ui";
+import { useExperimentStore } from "@/stores/experiment";
 import { useJourneyStore } from "@/stores/journey";
 import { TickMark } from "./icons";
 
 /**
  * The most prominent interface element: who can read the message right now, and what your phone's ticks say.
  * Amber chip while the words are readable, violet while they are encrypted. Changes are announced politely.
+ * While an experiment runs, it shows that experiment's message instead (lib/experiments/status.ts).
  */
 export function StatusCard() {
-  const who = useJourneyStore((s) => s.snap.who);
-  const ticks = useJourneyStore((s) => s.snap.ticks);
+  const journeyWho = useJourneyStore((s) => s.snap.who);
+  const journeyTicks = useJourneyStore((s) => s.snap.ticks);
+  const exp = useExperimentStore((s) => s.status);
+  const who = exp ? exp.who : journeyWho;
+  const ticks = exp ? exp.ticks : journeyTicks;
+  const whoText = exp?.group && who === "both" ? WHO_GROUP : WHO_TEXT[who];
   const locked = who === "nobody";
 
   return (
@@ -20,6 +26,7 @@ export function StatusCard() {
       data-testid="status"
       data-who={who}
       data-ticks={ticks}
+      data-source={exp ? "experiment" : "journey"}
       className="pointer-events-auto flex items-center gap-3 rounded-pill bg-glass/95 py-1.5 pr-4 pl-1.5 text-sm shadow-[0_6px_24px_-8px_rgb(74_79_85/0.35)] ring-1 ring-line/70 md:gap-4 md:text-base"
     >
       <span className="flex items-center gap-2">
@@ -30,7 +37,7 @@ export function StatusCard() {
           }`}
         >
           <WhoIcon who={who} />
-          {WHO_TEXT[who]}
+          {whoText}
         </span>
       </span>
       <span className="h-5 w-px bg-line" aria-hidden="true" />

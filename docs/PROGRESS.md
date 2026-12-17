@@ -36,7 +36,10 @@ Windows 10, Chrome 159, production build, High settings (tiers come in Phase 5):
 Draw calls 80–111, triangles 99–125 k (budget on High: 120 and 400 k). Not measured on a real phone. Raw results:
 `docs/review/phase2/fps-*.json`. Review images: `docs/review/phase2/`.
 
-## Phase 3: all scenes to that quality (at its gate)
+## Phase 3: all scenes to that quality (done, approved)
+
+Commit `21c51be`.
+
 
 - Scene 1: key pairs (D-58) in the memory card, install bar as a 3D strip (D-66).
 - Scene 2: shared-secret pieces and outline (D-59), "Server: public keys only" label (D-60).
@@ -59,6 +62,31 @@ Frame rate, same laptop as Phase 2 (Intel UHD 620), production build, High setti
 
 Draw calls 81–114 (budget on High 120), triangles 113–153 k (budget 400 k). Not measured on a real phone. Raw results
 and review images: `docs/review/phase3/`.
+
+## Phase 4: depth and play (done, approved)
+
+- Online switch with three states; off holds the capsule on the shelf until late in scene 6 (D-67).
+- Go deeper: a status mark on every paragraph, notes on accuracy, diagrams for type, lock and travel (D-73).
+- "Try to break it" on the overview (D-74): cut the network, send a photo, send to a group, add a laptop. Each runs on
+  its own clock with Play, Pause, Replay, step dots, Go deeper and Next (D-68); the status card follows it (D-69).
+- Own camera shots and label spots per layout, checked by the framing test (D-70, D-71, D-72).
+- Shadow detail by shot size, and fewer meshes in the experiments, to stay within the draw-call budget (D-75).
+
+Draw calls, peak per experiment (High, budget 120): overview 98; network, photo, group, laptop 99, 108, 115, 118 at
+1440 × 900 and 116, 115, 111, 114 at 390 × 844. The overview was 124 before D-75.
+
+Frame rate, same laptop, on battery this time (Balanced plan, 36%): experiments 60 fps at 1440 × 900, p95 16.8 ms.
+The journey measured 55 fps. On battery the CPU-throttled mobile proxy runs at about 10 fps for both this build and the
+Phase 3 build (built from `21c51be` and measured the same day), so that profile needs remeasuring on mains power before it
+is compared with Phase 3's 43–49 fps. Raw results and review images: `docs/review/phase4/`.
+
+Open for Phase 5:
+
+- Mobile: the photo experiment crops your phone on the left.
+- Mobile: the far devices look small.
+- Reduced motion for the experiments.
+- Mobile frame rate: remeasure the CPU-throttled proxy with the laptop on its charger.
+- Test on a real phone.
 
 ## How to check
 

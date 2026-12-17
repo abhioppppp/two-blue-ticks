@@ -7,6 +7,7 @@ import { CameraRig } from "./camera/CameraRig";
 import { TickerBridge } from "./engine/TickerBridge";
 import { renderGate } from "./engine/renderGate";
 import { Daylight } from "./environment/Daylight";
+import { Experiments } from "./experiments/Experiments";
 import { Studio } from "./environment/Studio";
 import { Phones } from "./objects/Phones";
 import { StaticSet } from "./objects/StaticSet";
@@ -18,7 +19,7 @@ import { ServerActs } from "./scenes/ServerActs";
 
 /**
  * The one persistent canvas. R3F's own loop is off (`frameloop="never"`): TickerBridge steps it from GSAP's ticker
- * through the render gate. Phase 1: grey-box stand-ins, final camera and timing.
+ * through the render gate.
  */
 export default function Experience() {
   return (
@@ -49,6 +50,7 @@ export default function Experience() {
       <ServerActs />
       <Labels />
       <MemoryInset />
+      <Experiments />
     </Canvas>
   );
 }

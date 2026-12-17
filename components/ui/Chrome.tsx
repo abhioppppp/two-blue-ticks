@@ -4,6 +4,7 @@ import { SITE } from "@/content/site";
 import { UI } from "@/content/ui";
 import { scrollToScene } from "@/lib/animation/scroll";
 import { useEnvStore } from "@/stores/env";
+import { useExperimentStore } from "@/stores/experiment";
 import { MemoryCard } from "./MemoryCard";
 import { RouteMap } from "./RouteMap";
 import { ScannerCard } from "./ScannerCard";
@@ -14,6 +15,7 @@ import { StatusCard } from "./StatusCard";
  * engine notice. The caption and Go deeper panel are separate (Captions.tsx, DeeperPanel.tsx).
  */
 export function Chrome() {
+  const experiment = useExperimentStore((s) => s.active !== null);
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-20 px-3 pt-2 md:px-6 md:pt-4">
@@ -39,7 +41,12 @@ export function Chrome() {
           <StatusCard />
         </div>
       </header>
-      <div className="pointer-events-none fixed top-1/2 right-4 z-20 hidden -translate-y-1/2 rounded-lg bg-glass/75 py-2 pr-1 pl-1.5 ring-1 ring-line/50 backdrop-blur-sm md:block">
+      {/* Desktop route map: steps aside while an experiment runs, so the whole miniature has room. */}
+      <div
+        data-on={!experiment}
+        inert={experiment}
+        className="fade pointer-events-none fixed top-1/2 right-4 z-20 hidden -translate-y-1/2 rounded-lg bg-glass/75 py-2 pr-1 pl-1.5 ring-1 ring-line/50 backdrop-blur-sm md:block"
+      >
         <RouteMap />
       </div>
       <MemoryCard />

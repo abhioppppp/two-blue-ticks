@@ -82,8 +82,23 @@ test.describe("scroll consistency", () => {
     await expectConsistent(page, true);
     expect(await page.evaluate(() => window.__tbt!.state())).toBe("inTransit");
     await page.getByTestId("online-switch").click();
-    await expectConsistent(page, null);
+    await expectConsistent(page, false);
     expect(await page.evaluate(() => window.__tbt!.state())).toBe("queued");
+    // Switched off, your friend comes online only late in the scene, and the switch follows by itself.
+    await scrollToJ(page, 6.8);
+    await expectConsistent(page, false);
+    await expect(page.getByTestId("online-switch")).toHaveAttribute("aria-checked", "false");
+    await scrollToJ(page, 6.95);
+    await expectConsistent(page, false);
+    await expect(page.getByTestId("online-switch")).toHaveAttribute("aria-checked", "true");
+  });
+
+  test("untouched, the switch turns on when your friend comes online", async ({ page }) => {
+    await scrollToJ(page, 6.5);
+    await expect(page.getByTestId("online-switch")).toHaveAttribute("aria-checked", "false");
+    await scrollToJ(page, 6.72);
+    await expect(page.getByTestId("online-switch")).toHaveAttribute("aria-checked", "true");
+    await expectConsistent(page, null);
   });
 
   test("the camera settles at every scene", async ({ page }) => {
