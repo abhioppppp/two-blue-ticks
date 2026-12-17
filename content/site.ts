@@ -6,5 +6,6 @@ export const SITE = {
   links: {
     portfolio: { label: "Portfolio", href: "https://3dportfolio-three-beta.vercel.app/" },
     github: { label: "GitHub", href: "https://github.com/abhioppppp" },
+    linkedin: { label: "LinkedIn", href: "https://www.linkedin.com/in/abhinav-anand-140328392" },
   },
 } as const;

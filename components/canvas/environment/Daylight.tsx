@@ -3,23 +3,18 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Color, DirectionalLight, Fog, HemisphereLight, Mesh, MeshStandardMaterial, Object3D } from "three";
-import { J_MAX, MILESTONES as M } from "@/config/journey";
+import { J_MAX } from "@/config/journey";
 import { daylight } from "@/config/tokens";
 import { cameraRig } from "@/lib/camera/rig";
 import { journey } from "@/lib/journey/runtime";
-import { ramp, smooth } from "@/lib/state/machine";
+import { smooth } from "@/lib/state/machine";
 
 const SUN_OFFSET = { x: -12, y: 22, z: 15 };
 
-/** 0 outside the flashback, 1 inside it, eased at both ends. */
-export function flashbackWeight(j: number): number {
-  return smooth(ramp(j, M.flashbackStart - 0.06, M.flashbackStart + 0.04)) * (1 - smooth(ramp(j, M.flashbackEnd - 0.04, M.flashbackEnd + 0.06)));
-}
-
 /**
  * Bright daylight that moves from morning to afternoon along the journey (DECISIONS.md D-02): tinted sky and table,
- * a warm sun with clear shadows that follows the camera's target, and a soft sky fill. The scene 1 flashback cools
- * and softens the light.
+ * a warm sun with clear shadows that follows the camera's target, and a soft sky fill. The scene 1 flashback has its
+ * own cooler light inside the memory card (scenes/MemoryInset.tsx); the table itself stays in the present.
  */
 export function Daylight() {
   const scene = useThree((s) => s.scene);
@@ -37,8 +32,6 @@ export function Daylight() {
       sunB: new Color(daylight.sunAfternoon),
       shadeA: new Color(daylight.shadeMorning),
       shadeB: new Color(daylight.shadeAfternoon),
-      flash: new Color(daylight.flashback),
-      cool: new Color("#e9eef5"),
       white: new Color("#ffffff"),
       sky: new Color(),
       ground: new Color(),
@@ -62,11 +55,10 @@ export function Daylight() {
   useFrame(() => {
     const j = journey.j;
     const t = smooth(j / J_MAX);
-    const f = flashbackWeight(j);
-    c.sky.lerpColors(c.skyA, c.skyB, t).lerp(c.flash, f * 0.85);
-    c.ground.lerpColors(c.groundA, c.groundB, t).lerp(c.flash, f * 0.5);
+    c.sky.lerpColors(c.skyA, c.skyB, t);
+    c.ground.lerpColors(c.groundA, c.groundB, t);
     // The sun tints the light; half white keeps the afternoon warm without turning everything orange.
-    c.sunNow.lerpColors(c.sunA, c.sunB, t).lerp(c.white, 0.45).lerp(c.cool, f);
+    c.sunNow.lerpColors(c.sunA, c.sunB, t).lerp(c.white, 0.45);
     c.shade.lerpColors(c.shadeA, c.shadeB, t);
     if (scene.fog instanceof Fog) scene.fog.color.copy(c.sky);
     const g = ground.current;
@@ -75,7 +67,7 @@ export function Daylight() {
     if (h) {
       h.color.copy(c.sky);
       h.groundColor.copy(c.shade);
-      h.intensity = 1.55 + f * 0.25;
+      h.intensity = 1.55;
     }
     const s = sun.current;
     if (s) {
@@ -84,7 +76,7 @@ export function Daylight() {
       lightTarget.position.set(tg.x, tg.y, tg.z);
       s.target = lightTarget;
       s.color.copy(c.sunNow);
-      s.intensity = 2.6 - f * 0.9;
+      s.intensity = 2.6;
     }
   });
 

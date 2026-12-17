@@ -1,7 +1,7 @@
 "use client";
 
 import { SCENE_IDS } from "@/config/journey";
-import { CAPTIONS, SERVER_ILLUSTRATION_NOTE } from "@/content/captions";
+import { CAPTIONS } from "@/content/captions";
 import { UI } from "@/content/ui";
 import { SAMPLE_LABEL, SIMULATION_LABEL } from "@/lib/crypto/demo";
 import { scrollToScene } from "@/lib/animation/scroll";
@@ -10,7 +10,7 @@ import { useJourneyStore } from "@/stores/journey";
 import { useMessageStore } from "@/stores/message";
 
 /** Scenes 3 and 5: the real ciphertext of the visitor's message, in violet, with the simulation label. */
-export function CipherBlock({ note }: { note?: boolean }) {
+export function CipherBlock() {
   const cipher = useMessageStore((s) => s.cipherB64);
   const status = useMessageStore((s) => s.sealStatus);
   return (
@@ -25,7 +25,6 @@ export function CipherBlock({ note }: { note?: boolean }) {
         {cipher ?? "…"}
       </p>
       <p className="mt-1.5 text-xs text-ink-soft">{status === "sample" ? SAMPLE_LABEL : SIMULATION_LABEL}</p>
-      {note && <p className="mt-1 text-xs text-ink-soft">{SERVER_ILLUSTRATION_NOTE}</p>}
     </div>
   );
 }

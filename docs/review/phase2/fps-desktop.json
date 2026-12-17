@@ -1,0 +1,74 @@
+{
+  "which": "desktop",
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "dpr": 1,
+  "lock": {
+    "seconds": 7.99,
+    "fps": 58.8,
+    "renderedPerSecond": 58.9,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 49.9,
+    "over33ms": 1,
+    "frames": 470,
+    "slow": [
+      [
+        50,
+        3.309
+      ]
+    ]
+  },
+  "server": {
+    "seconds": 8.01,
+    "fps": 59.9,
+    "renderedPerSecond": 60,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 33.2,
+    "over33ms": 0,
+    "frames": 480,
+    "slow": []
+  },
+  "lockAgain": {
+    "seconds": 7.99,
+    "fps": 58.2,
+    "renderedPerSecond": 58.3,
+    "medianMs": 16.7,
+    "p95Ms": 16.9,
+    "worstMs": 50,
+    "over33ms": 1,
+    "frames": 465,
+    "slow": [
+      [
+        50,
+        3.372
+      ]
+    ]
+  },
+  "stats": [
+    {
+      "j": 3.35,
+      "calls": 81,
+      "triangles": 101972
+    },
+    {
+      "j": 3.62,
+      "calls": 82,
+      "triangles": 102004
+    },
+    {
+      "j": 5.15,
+      "calls": 111,
+      "triangles": 124872
+    },
+    {
+      "j": 5.42,
+      "calls": 87,
+      "triangles": 99478
+    }
+  ]
+}

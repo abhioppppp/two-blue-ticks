@@ -5,7 +5,7 @@
  */
 export type Vec3 = readonly [number, number, number];
 
-export const PHONE = { width: 3, thickness: 0.5, length: 6, wall: 0.12 } as const;
+export const PHONE = { width: 3, thickness: 0.44, length: 6, wall: 0.12 } as const;
 
 export const WORLD = {
   yourPhone: [0, 0, 0] as Vec3,
@@ -23,15 +23,16 @@ export const WORLD = {
 
 /** Message anchors: where the slip or capsule sits at each stop. */
 export const ANCHORS = {
-  slipHome: [0, 0.57, 0.5] as Vec3,
-  capsuleHome: [0, 0.9, 0.5] as Vec3,
+  slipHome: [0, 0.48, 0.5] as Vec3,
+  /** The capsule rests on the glass (y ≈ 0.43): radius 0.42 plus the latch band. */
+  capsuleHome: [0, 0.89, 0.5] as Vec3,
   hallDoor: [17.2, 0.9, 0] as Vec3,
   atScanner: [20.5, 0.9, 0] as Vec3,
   shelf: [24, 1.85, -2.6] as Vec3,
   hallExit: [27.4, 0.9, 0] as Vec3,
-  friendHome: [34, 0.9, 0.5] as Vec3,
+  friendHome: [34, 0.89, 0.5] as Vec3,
   friendSlipRise: [34, 1.95, 0.5] as Vec3,
-  friendSlipRest: [34, 0.57, 0.5] as Vec3,
+  friendSlipRest: [34, 0.48, 0.5] as Vec3,
   /** Your phone's secret shape (scene 2) and its ghost on your friend's phone. */
   secretYours: [0, 2.2, -1.2] as Vec3,
   secretFriend: [34, 2.2, -1.2] as Vec3,

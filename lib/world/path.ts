@@ -27,8 +27,9 @@ function lerpInto(out: Vector3, a: Vec3, b: Vec3, t: number): Vector3 {
  * The camera follows it in the travel scenes, and the 3D object uses it directly.
  */
 export function messagePosition(j: number, override: OnlineOverride, out = new Vector3()): Vector3 {
-  if (j < M.closeStart) return lerpInto(out, ANCHORS.slipHome, ANCHORS.slipHome, 0);
-  if (j < M.depart) return lerpInto(out, ANCHORS.slipHome, ANCHORS.capsuleHome, smooth(ramp(j, M.closeStart, M.closeStart + 0.15)));
+  if (j < M.rollStart) return lerpInto(out, ANCHORS.slipHome, ANCHORS.slipHome, 0);
+  // The slip rolls up and rises into the open capsule, which then closes around it.
+  if (j < M.depart) return lerpInto(out, ANCHORS.slipHome, ANCHORS.capsuleHome, smooth(ramp(j, M.rollStart, M.closeStart + 0.04)));
   if (j < M.arriveServer) return leg1.getPointAt(smooth(ramp(j, M.depart, M.arriveServer)), out);
   if (j < M.atScanner) return lerpInto(out, ANCHORS.hallDoor, ANCHORS.atScanner, smooth(ramp(j, M.arriveServer, M.atScanner)));
   const leave = leaveAt(override);

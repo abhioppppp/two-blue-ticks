@@ -56,18 +56,28 @@ export const MILESTONES = {
   /** Scene 2: friend's public pieces arrive, your phone assembles its half of the secret. */
   secretFetch: 2.25,
   secretBuilt: 2.6,
-  /** Scene 3: the message key drops in, the halves close, letters scramble. */
+  /** Scene 3: the open halves arrive; a fresh message key comes out of the secret and sweeps over the slip, turning
+   *  the letters into ciphertext; the slip rolls up and the halves close; the key locks the latch and is thrown away;
+   *  the delivery label goes on. */
+  halvesIn: 2.98,
   keyDrop: 3.15,
-  closeStart: 3.3,
-  scrambleStart: 3.4,
+  scrambleStart: 3.24,
+  scrambleEnd: 3.42,
+  rollStart: 3.44,
+  closeStart: 3.52,
   seal: 3.7,
+  keyLock: 3.74,
+  keyGone: 3.9,
+  labelOn: 3.86,
   /** Scene 4: the outer tunnel closes around the capsule and it leaves your phone. */
-  tunnelClose: 3.95,
+  tunnelClose: 3.96,
   depart: 4.05,
   arriveServer: 5.0,
   tunnelOpen: 5.15,
-  /** Scene 5: to the scanner, the failed read, then one tick. */
+  /** Scene 5: to the scanner; the beam reads the label (not the contents), then one tick. */
   atScanner: 5.3,
+  scanStart: 5.34,
+  scanEnd: 5.52,
   serverReceived: 5.6,
   /** Scene 6: offline (default) moves the capsule to the shelf and sends a notification. */
   toShelf: 6.0,
