@@ -6,7 +6,7 @@ import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import type { SceneId } from "@/config/journey";
 import { WORLD, type Vec3 } from "@/config/world";
-import { SCENE_LABELS } from "@/content/ui";
+import { PLACE_NAMES, SCENE_LABELS } from "@/content/ui";
 import { scrollToScene } from "@/lib/animation/scroll";
 import { experiment } from "@/lib/experiments/runtime";
 import { journey } from "@/lib/journey/runtime";
@@ -17,14 +17,14 @@ function wideShot(j: number): boolean {
 }
 
 const PLACES: { at: Vec3; label: string; scene: SceneId; overviewOnly?: boolean; during?: [number, number] }[] = [
-  { at: [0, 1.4, 3.4], label: "Your phone", scene: "type" },
-  { at: [WORLD.friendPhone[0], 1.4, 3.4], label: "Your friend's phone", scene: "unlock" },
-  { at: [WORLD.wifiRouter[0], 1.7, WORLD.wifiRouter[2]], label: "Wi-Fi router", scene: "travel", overviewOnly: true },
-  { at: [WORLD.tower.base[0], WORLD.tower.height + 1.0, WORLD.tower.base[2]], label: "Cell tower", scene: "travel", overviewOnly: true },
-  { at: [13.8, 1.3, -1.3], label: "Fibre", scene: "travel", overviewOnly: true },
+  { at: [0, 1.4, 3.4], label: PLACE_NAMES.you, scene: "type" },
+  { at: [WORLD.friendPhone[0], 1.4, 3.4], label: PLACE_NAMES.friend, scene: "unlock" },
+  { at: [WORLD.wifiRouter[0], 1.7, WORLD.wifiRouter[2]], label: PLACE_NAMES.router, scene: "travel", overviewOnly: true },
+  { at: [WORLD.tower.base[0], WORLD.tower.height + 1.0, WORLD.tower.base[2]], label: PLACE_NAMES.tower, scene: "travel", overviewOnly: true },
+  { at: [13.8, 1.3, -1.3], label: PLACE_NAMES.fibre, scene: "travel", overviewOnly: true },
   // Anchors chosen so the overview labels clear each other at 1440 × 900 and 390 × 844 (checked by projection).
-  { at: [18.4, 2.2, 1.4], label: "Data hall", scene: "server", overviewOnly: true },
-  { at: [24.6, 2.4, -3.2], label: "Waiting shelf", scene: "offline", overviewOnly: true },
+  { at: [18.4, 2.2, 1.4], label: PLACE_NAMES.hall, scene: "server", overviewOnly: true },
+  { at: [24.6, 2.4, -3.2], label: PLACE_NAMES.shelf, scene: "offline", overviewOnly: true },
   // Scene 2: the server holds only public halves, which do not complete the secret.
   { at: [WORLD.keyStore[0], 2.0, WORLD.keyStore[2]], label: SCENE_LABELS.keyStore, scene: "secret", during: [2.15, 2.75] },
 ];

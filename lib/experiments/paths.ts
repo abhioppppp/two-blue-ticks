@@ -1,6 +1,7 @@
 import { CatmullRomCurve3, Vector3 } from "three";
 import { EXP_SCALE, EXP_WORLD } from "@/config/experiments";
 import { ANCHORS, LEG1, LEG2_TAIL, type Vec3 } from "@/config/world";
+import { travel } from "@/lib/motion/still";
 import { ramp, smooth } from "@/lib/state/machine";
 
 /**
@@ -79,9 +80,10 @@ export const CUT_POINT: Vec3 = (() => {
   return [p.x, p.y, p.z];
 })();
 
-/** Position along `c` between times `t0` and `t1`, eased; before and after, the ends. */
+/** Position along `c` between times `t0` and `t1`, eased; before and after, the ends. Reduced motion: it jumps
+ *  to the end on arrival (lib/motion/still.ts). */
 export function along(c: CatmullRomCurve3, t: number, t0: number, t1: number, out: Vector3): Vector3 {
-  return c.getPointAt(smooth(ramp(t, t0, t1)), out);
+  return c.getPointAt(smooth(travel(ramp(t, t0, t1))), out);
 }
 
 export function setVec(out: Vector3, p: Vec3): Vector3 {

@@ -1,8 +1,8 @@
 import { Vector3 } from "three";
 import type { ExperimentId } from "@/config/experiments";
-import { CAMERA_KEYS, EXPERIMENT_SHOTS, MOBILE_FRAMING, type CameraKey } from "@/config/camera";
+import { CAMERA_KEYS, EXPERIMENT_SHOTS, MOBILE_FRAMING, STILLS, type CameraKey, type Still } from "@/config/camera";
 import type { OnlineOverride } from "@/lib/state/machine";
-import { smooth } from "@/lib/state/machine";
+import { leaveAt, smooth } from "@/lib/state/machine";
 import { messagePosition } from "@/lib/world/path";
 
 export interface Pose {
@@ -70,5 +70,35 @@ export function experimentPose(id: ExperimentId, aspect: number, out: Pose = { p
   out.position.set(...shot.pos);
   out.target.set(...shot.target);
   out.fov = shot.fov;
+  return out;
+}
+
+/** Reduced motion: which still (config/camera.ts STILLS) holds at progress `j`. */
+export function stillIndexAt(j: number, override: OnlineOverride, stills: readonly Still[] = STILLS): number {
+  let i = 0;
+  for (let k = 1; k < stills.length; k++) {
+    const from = stills[k]!.from;
+    if (j >= (from === "leave" ? leaveAt(override) : from)) i = k;
+  }
+  return i;
+}
+
+/** Reduced motion: the pose of still `index` for a viewport `aspect`. Pure apart from `out`. */
+export function stillPose(
+  index: number,
+  aspect: number,
+  out: Pose = { position: new Vector3(), target: new Vector3(), fov: 40 },
+  stills: readonly Still[] = STILLS,
+): Pose {
+  const s = stills[Math.min(stills.length - 1, Math.max(0, index))]!.shot;
+  const portrait = aspect < MOBILE_FRAMING.aspectBelow;
+  const shot = portrait && s.mobile ? s.mobile : s;
+  out.position.set(...shot.pos);
+  out.target.set(...shot.target);
+  out.fov = shot.fov;
+  if (portrait && !s.mobile) {
+    out.position.sub(out.target).multiplyScalar(MOBILE_FRAMING.distance).add(out.target);
+    out.fov += MOBILE_FRAMING.fovAdd;
+  }
   return out;
 }

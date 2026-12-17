@@ -158,7 +158,8 @@ export function Network() {
       </group>
       {/* Wi-Fi router: its light is plain white, never a meaning colour */}
       <group position={[rx, 0, rz]}>
-        <mesh geometry={g.router} material={m.shell} position-y={0.15} castShadow receiveShadow />
+        {/* A stop on the route: always drawn, even when its small parts are skipped (lib/three/shadowDetail.ts). */}
+        <mesh geometry={g.router} material={m.shell} position-y={0.15} castShadow receiveShadow userData={{ detail: false }} />
         {[-0.42, 0.42].map((dx) => (
           <mesh key={dx} geometry={g.antenna} material={m.card} position={[dx, 0.78, -0.3]} rotation-z={dx * 0.25} castShadow />
         ))}

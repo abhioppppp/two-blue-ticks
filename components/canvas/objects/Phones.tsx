@@ -86,9 +86,10 @@ export function Phones() {
   });
 
   return (
-    <>
+    // Small parts may be skipped in wide shots on lower quality (lib/three/shadowDetail.ts).
+    <group userData={{ detail: true }}>
       <Phone at={WORLD.yourPhone} finish="yours" screen={yours.tex} />
       <Phone at={WORLD.friendPhone} finish="friend" screen={friend.tex} glass={friendGlass} />
-    </>
+    </group>
   );
 }
