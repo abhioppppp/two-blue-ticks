@@ -4,7 +4,7 @@ import { MOBILE_FRAMING, VIEW_SHIFT } from "@/config/camera";
 import { EXP_WORLD, EXPERIMENT_IDS, type ExperimentId } from "@/config/experiments";
 import { MILESTONES as M } from "@/config/journey";
 import { WORLD } from "@/config/world";
-import { experimentPose, poseAt, type Pose } from "@/lib/camera/pose";
+import { experimentPose, poseAt, stillIndexAt, stillPose, type Pose } from "@/lib/camera/pose";
 import { EXPERIMENT_LABELS, labelAt } from "@/lib/experiments/labels";
 import { CUT_POINT, OPENED_AT, TOPS } from "@/lib/experiments/paths";
 import type { OnlineOverride } from "@/lib/state/machine";
@@ -109,6 +109,20 @@ describe("framing", () => {
       expect(misses, ranges(misses)).toEqual([]);
     });
 
+    it(`keeps the message in the free area of every reduced-motion still on ${vp.name}`, () => {
+      const misses: string[] = [];
+      for (const override of [null, true, false] as const) {
+        for (let j = 0; j < 10; j += 0.01) {
+          if (!subjectIsMessage(j)) continue;
+          const pose = stillPose(stillIndexAt(j, override), vp.w / vp.h);
+          const pt = projectWith(pose, vp)(messagePosition(j, override));
+          const tag = override === null ? "" : override ? "on" : "off";
+          if (!inside(pt, freeAt(j, vp))) misses.push(`${j.toFixed(2)}${tag}:${Math.round(pt.x)},${Math.round(pt.y)}`);
+        }
+      }
+      expect(misses, ranges(misses)).toEqual([]);
+    });
+
     it(`shows both phones in the wide shots on ${vp.name}`, () => {
       const misses: string[] = [];
       for (const j of [2.4, 7.55, 9.45, 10.7, 11]) {
@@ -141,8 +155,39 @@ const EXP_POINTS: Record<ExperimentId, Vector3[]> = {
   laptop: [v3(WORLD.yourPhone, 0.5), v3(EXP_WORLD.yourLaptop, 1.2), v3(TOPS.scanner), v3(WORLD.friendPhone, 0.5), v3(EXP_WORLD.friendLaptop, 1.2)],
 };
 
+/** The devices' footprints (corners at the table and at their tops): a device must be whole on screen, not just its middle. */
+const corners = (c: readonly number[], hx: number, hz: number, h: number) => {
+  const out: Vector3[] = [];
+  for (const dx of [-hx, hx]) for (const dz of [-hz, hz]) for (const y of [0, h]) out.push(new Vector3(c[0]! + dx, y, c[2]! + dz));
+  return out;
+};
+const PHONE_BOX = (c: readonly number[]) => corners(c, 1.5, 3, 0.5);
+const EXP_DEVICES: Record<ExperimentId, Vector3[][]> = {
+  network: [PHONE_BOX(WORLD.yourPhone)],
+  photo: [PHONE_BOX(WORLD.yourPhone), corners(EXP_WORLD.fileStore, 1.3, 1.3, 2.2), PHONE_BOX(WORLD.friendPhone)],
+  group: [PHONE_BOX(WORLD.yourPhone), PHONE_BOX(WORLD.friendPhone), ...EXP_WORLD.members.map((m) => corners(m, 1.25, 2.5, 0.4))],
+  laptop: [PHONE_BOX(WORLD.yourPhone), PHONE_BOX(WORLD.friendPhone), corners(EXP_WORLD.yourLaptop, 1.8, 1.3, 2.3), corners(EXP_WORLD.friendLaptop, 1.8, 1.3, 2.3)],
+};
+
 describe("experiment framing", () => {
   for (const vp of [DESKTOP, MOBILE]) {
+    it(`shows every experiment's devices whole, and clear of the fog, on ${vp.name}`, () => {
+      const misses: string[] = [];
+      for (const id of EXPERIMENT_IDS) {
+        const pose = experimentPose(id, vp.w / vp.h);
+        const project = projectWith(pose, vp);
+        EXP_DEVICES[id].forEach((box, i) => {
+          const out = box.map(project).filter((pt) => !inside(pt, EXP_FREE[vp.name]!));
+          if (out.length) misses.push(`${id} device ${i}: ${out.map((pt) => `${Math.round(pt.x)},${Math.round(pt.y)}`).join(" ")}`);
+          // The fog starts at 70 (Daylight.tsx): a device much past it fades into the sky.
+          const far = Math.max(...box.map((p) => p.distanceTo(pose.position)));
+          if (far > 80) misses.push(`${id} device ${i}: ${Math.round(far)} away`);
+        });
+      }
+      expect(misses, misses.join(" | ")).toEqual([]);
+    });
+
+
     it(`keeps every experiment's stops in the free area on ${vp.name}`, () => {
       const misses: string[] = [];
       for (const id of EXPERIMENT_IDS) {

@@ -30,9 +30,10 @@ export function StatusCard() {
       className="pointer-events-auto flex items-center gap-3 rounded-pill bg-glass/95 py-1.5 pr-4 pl-1.5 text-sm shadow-[0_6px_24px_-8px_rgb(74_79_85/0.35)] ring-1 ring-line/70 md:gap-4 md:text-base"
     >
       <span className="flex items-center gap-2">
-        <span className="sr-only md:not-sr-only md:pl-3 md:text-ink-soft">{WHO_LABEL}</span>
+        <span className="sr-only lg:not-sr-only lg:pl-3 lg:text-ink-soft">{WHO_LABEL}</span>
         <span
-          className={`inline-flex min-h-8 items-center gap-1.5 rounded-pill px-3 font-semibold transition-colors ${
+          key={whoText}
+          className={`chip-swap inline-flex min-h-8 items-center gap-1.5 rounded-pill px-3 font-semibold transition-colors ${
             locked ? "bg-violet text-violet-ink" : "bg-amber text-amber-ink"
           }`}
         >
@@ -43,7 +44,9 @@ export function StatusCard() {
       <span className="h-5 w-px bg-line" aria-hidden="true" />
       <span className="flex items-center gap-1.5 text-ink">
         <span className="sr-only">Your phone shows:</span>
-        <TickMark ticks={ticks} className="h-4 w-5" />
+        <span key={ticks} className="tick-land">
+          <TickMark ticks={ticks} className="h-4 w-5" />
+        </span>
         <span className={ticks === "read" ? "font-semibold text-blue" : "font-semibold"}>{TICK_TEXT[ticks]}</span>
       </span>
     </div>

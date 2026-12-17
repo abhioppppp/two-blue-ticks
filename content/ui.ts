@@ -22,6 +22,7 @@ export const TICK_TEXT: Record<Ticks, string> = {
 
 export const UI = {
   skip: "Skip to the overview",
+  skipShort: "Skip",
   goDeeper: "Go deeper",
   close: "Close",
   sources: "Sources",
@@ -48,6 +49,36 @@ export const UI = {
   engineUnsupported: "This device can't show the 3D view. The story still works: keep scrolling.",
   engineError: "The 3D view couldn't start.",
   retry: "Try the 3D view again",
+  loading: "Setting up the 3D view…",
+} as const;
+
+/** Sound and Settings in the top bar (components/ui/Settings.tsx). */
+export const SETTINGS = {
+  sound: "Sound",
+  soundOn: "Sound on",
+  soundOff: "Sound off",
+  open: "Settings",
+  heading: "Settings",
+  quality: "Picture quality",
+  qualityNow: "now",
+  qualityOptions: {
+    auto: "Automatic",
+    high: "High",
+    medium: "Medium",
+    low: "Low",
+    illustrated: "Illustrations, no 3D",
+  },
+  qualityNote: "Automatic starts from your device and adjusts to how smoothly it runs.",
+  tierNames: { high: "High", medium: "Medium", low: "Low" },
+  motion: "Motion",
+  motionOptions: {
+    system: "Match this device",
+    reduce: "Reduce motion",
+    full: "Full motion",
+  },
+  motionNote: "Reduced motion swaps camera moves for quick fades between still views.",
+  saved: "Saved in this browser: these three settings only, never your message.",
+  close: "Close settings",
 } as const;
 
 /** Words drawn on the 3D phone screens (an original chat interface, lib/three/screenArt.ts). */
@@ -56,6 +87,28 @@ export const SCREEN_TEXT = {
   yourChat: "Your friend",
   friendChat: "You",
   input: "Message",
+} as const;
+
+/** Names of the places on the model, in the 3D view and in the illustrations. */
+export const PLACE_NAMES = {
+  you: "Your phone",
+  friend: "Your friend's phone",
+  router: "Wi-Fi router",
+  tower: "Cell tower",
+  fibre: "Fibre",
+  hall: "Data hall",
+  shelf: "Waiting shelf",
+} as const;
+
+/** The illustrated version (no 3D): words drawn in the pictures. */
+export const ILLUSTRATION = {
+  note: "Illustrated version",
+  /** When the device can't show 3D (the full sentence, UI.engineUnsupported, is read to screen readers). */
+  noteNo3d: "Illustrated version: no 3D on this device",
+  keysUp: "Public halves",
+  keysUpNote: "go to the server",
+  keysStay: "Private halves stay in this phone",
+  notification: "New message",
 } as const;
 
 /** Labels in the 3D view that are not place names. `keyStore` relies on facts keys.upload and keys.private. */

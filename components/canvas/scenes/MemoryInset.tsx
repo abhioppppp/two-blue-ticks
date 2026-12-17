@@ -15,6 +15,7 @@ import {
   Vector3,
   WebGLRenderTarget,
 } from "three";
+import { TIERS } from "@/config/quality";
 import { neutral } from "@/config/tokens";
 import { PHONE } from "@/config/world";
 import { INSTALL } from "@/lib/journey/flashback";
@@ -22,6 +23,7 @@ import { journey } from "@/lib/journey/runtime";
 import { ramp, smooth } from "@/lib/state/machine";
 import { drawInstall, INSTALL_BAR, SCREEN_LAYOUT } from "@/lib/three/screenArt";
 import { precompile } from "@/lib/three/precompile";
+import { useEnvStore } from "@/stores/env";
 import { memorySlot } from "../memorySlot";
 import { KEY_TILE, useKeyHalves } from "../objects/KeyParts";
 import { DISPLAY, DISPLAY_Y, Phone } from "../objects/Phone";
@@ -118,6 +120,8 @@ function InstallMoment() {
     });
   });
 
+  const shadows = TIERS[useEnvStore((st) => st.quality.tier)].shadows;
+
   return (
     <>
       <hemisphereLight args={[MEMORY.sky, MEMORY.shade, 1.6]} />
@@ -125,7 +129,7 @@ function InstallMoment() {
         position={[-6, 12, 8]}
         intensity={2.1}
         color={MEMORY.sun}
-        castShadow
+        castShadow={shadows}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
         shadow-radius={4}

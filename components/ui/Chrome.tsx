@@ -8,6 +8,7 @@ import { useExperimentStore } from "@/stores/experiment";
 import { MemoryCard } from "./MemoryCard";
 import { RouteMap } from "./RouteMap";
 import { ScannerCard } from "./ScannerCard";
+import { SettingsMenu, SoundToggle } from "./Settings";
 import { StatusCard } from "./StatusCard";
 
 /**
@@ -18,21 +19,31 @@ export function Chrome() {
   const experiment = useExperimentStore((s) => s.active !== null);
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 px-3 pt-2 md:px-6 md:pt-4">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 px-3 pt-2 md:px-6 md:pt-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="pointer-events-auto font-display text-lg font-semibold tracking-[-0.01em] text-ink md:text-xl">
+          <p className="pointer-events-auto font-display text-lg font-semibold tracking-[-0.01em] whitespace-nowrap text-ink md:text-xl">
             {SITE.name}
           </p>
-          <div className="hidden md:block">
+          <div className="hidden md:block xl:absolute xl:left-1/2 xl:-translate-x-1/2">
             <StatusCard />
           </div>
-          <button
-            type="button"
-            onClick={() => scrollToScene("journey", { at: 0.6 })}
-            className="pointer-events-auto min-h-10 rounded-pill bg-glass/90 px-4 text-sm font-semibold text-ink ring-1 ring-line hover:ring-graphite"
-          >
-            {UI.skip}
-          </button>
+          <div className="flex items-center gap-1.5 md:gap-2">
+            <SoundToggle />
+            <SettingsMenu />
+            <button
+              type="button"
+              onClick={() => scrollToScene("journey", { at: 0.6 })}
+              aria-label={UI.skip}
+              className="press pointer-events-auto min-h-10 rounded-pill bg-glass/90 px-3.5 text-sm font-semibold text-ink ring-1 ring-line hover:ring-graphite md:px-4"
+            >
+              <span className="lg:hidden" aria-hidden="true">
+                {UI.skipShort}
+              </span>
+              <span className="hidden lg:inline" aria-hidden="true">
+                {UI.skip}
+              </span>
+            </button>
+          </div>
         </div>
         <div className="mt-1.5 md:hidden">
           <RouteMap />
@@ -59,18 +70,24 @@ export function Chrome() {
 function EngineNotice() {
   const engine = useEnvStore((s) => s.engine);
   if (engine !== "unsupported" && engine !== "error" && engine !== "lost") return null;
+  // Without WebGL the illustrations say so in their corner; the full sentence is for screen readers.
+  if (engine === "unsupported") {
+    return (
+      <p role="status" className="sr-only">
+        {UI.engineUnsupported}
+      </p>
+    );
+  }
   return (
-    <div role="status" className="fixed top-28 left-1/2 z-30 w-[min(26rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-md bg-glass px-4 py-3 text-sm shadow ring-1 ring-line md:top-20">
-      <p>{engine === "unsupported" ? UI.engineUnsupported : UI.engineError}</p>
-      {engine !== "unsupported" && (
-        <button
-          type="button"
-          className="mt-1 min-h-10 font-semibold underline underline-offset-4"
-          onClick={() => useEnvStore.setState((s) => ({ engine: "loading", engineNote: null, canvasKey: s.canvasKey + 1 }))}
-        >
-          {UI.retry}
-        </button>
-      )}
+    <div role="status" className="fixed top-[9.8rem] left-1/2 z-[25] w-[min(26rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-md bg-glass px-4 py-3 text-sm shadow ring-1 ring-line md:top-20">
+      <p>{UI.engineError}</p>
+      <button
+        type="button"
+        className="mt-1 min-h-10 font-semibold underline underline-offset-4"
+        onClick={() => useEnvStore.setState((s) => ({ engine: "loading", engineNote: null, canvasKey: s.canvasKey + 1 }))}
+      >
+        {UI.retry}
+      </button>
     </div>
   );
 }

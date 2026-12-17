@@ -4,11 +4,13 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Color, DirectionalLight, Fog, HemisphereLight, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { J_MAX } from "@/config/journey";
+import { TIERS } from "@/config/quality";
 import { daylight } from "@/config/tokens";
 import { cameraRig } from "@/lib/camera/rig";
 import { journey } from "@/lib/journey/runtime";
 import { smooth } from "@/lib/state/machine";
 import { updateShadowDetail } from "@/lib/three/shadowDetail";
+import { useEnvStore } from "@/stores/env";
 
 const SUN_OFFSET = { x: -12, y: 22, z: 15 };
 
@@ -19,6 +21,7 @@ const SUN_OFFSET = { x: -12, y: 22, z: 15 };
  */
 export function Daylight() {
   const scene = useThree((s) => s.scene);
+  const tier = TIERS[useEnvStore((s) => s.quality.tier)];
   const sun = useRef<DirectionalLight>(null);
   const hemi = useRef<HemisphereLight>(null);
   const ground = useRef<Mesh>(null);
@@ -55,6 +58,19 @@ export function Daylight() {
 
   const camera = useThree((s) => s.camera);
 
+  // The tier sets the sun's shadow map (config/quality.ts). A new size needs a new map: drop the old one.
+  useEffect(() => {
+    const s = sun.current;
+    if (!s) return;
+    s.castShadow = tier.shadows;
+    if (s.shadow.mapSize.width !== tier.shadowMapSize) {
+      s.shadow.mapSize.set(tier.shadowMapSize, tier.shadowMapSize);
+      s.shadow.map?.dispose();
+      s.shadow.map = null;
+    }
+    s.shadow.radius = tier.shadowRadius;
+  }, [tier]);
+
   useFrame(() => {
     updateShadowDetail(scene, camera, cameraRig.target);
     const j = journey.j;
@@ -89,11 +105,7 @@ export function Daylight() {
       <hemisphereLight ref={hemi} args={["#dfe8f0", "#b9c8d8", 1.25]} />
       <directionalLight
         ref={sun}
-        castShadow
         intensity={2.3}
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-        shadow-radius={4}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-camera-left={-24}

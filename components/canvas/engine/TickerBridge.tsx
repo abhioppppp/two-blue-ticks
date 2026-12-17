@@ -3,15 +3,18 @@
 import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import { gsap } from "@/lib/animation/gsap";
+import { stillIndexAt } from "@/lib/camera/pose";
 import { cameraRig } from "@/lib/camera/rig";
 import { experiment } from "@/lib/experiments/runtime";
 import { journey } from "@/lib/journey/runtime";
+import { crossfade, still } from "@/lib/motion/still";
 import { useExperimentStore } from "@/stores/experiment";
 import { useEnvStore } from "@/stores/env";
 import { useJourneyStore } from "@/stores/journey";
 import { precompile } from "@/lib/three/precompile";
 import { useMessageStore } from "@/stores/message";
 import { objectState } from "../objectState";
+import { frameTiming } from "./frameTiming";
 import { renderGate } from "./renderGate";
 
 /** Frame counters for tests. */
@@ -38,6 +41,10 @@ declare global {
       memory: () => { geometries: number; textures: number; programs: number };
       /** The last frame's draw calls and triangles (budgets, docs/BLUEPRINT.md §10). */
       render: () => { calls: number; triangles: number };
+      /** The quality in effect: tier, pixel ratio, and whether it is still adapting. */
+      quality: () => { tier: string; dpr: number; auto: boolean };
+      /** Where the camera is (reduced motion holds it still within a shot). */
+      camera: () => [number, number, number];
       /** The running experiment, if any: its id, clock and what the interface shows. */
       experiment: () => { id: string | null; t: number; step: number; ticks: string; who: string; phase: string | null; retries: number };
     };
@@ -78,6 +85,11 @@ export function TickerBridge() {
     let lastTick: number | null = null;
     let lastJ = -1;
     let first = true;
+    /** Whether the previous tick drew a frame, and when: the quality controller only sees back-to-back frames. */
+    let lastRendered: number | null = null;
+    /** Reduced motion: what the last frame showed (its still, or the experiment and its jumps). */
+    let lastKey: string | null = null;
+    let copyPending = false;
     const tick = (time: number) => {
       const dt = lastTick === null ? 0 : time - lastTick;
       lastTick = time;
@@ -88,9 +100,44 @@ export function TickerBridge() {
         cameraRig.settled = false;
       }
       if (experiment.id && experiment.playing) renderGate.requestFrame(1);
-      if (!renderGate.shouldRender(time * 1000, cameraRig.settled)) return;
+
+      // Reduced motion: the camera holds still shots (D-78). A new still is a new camera goal.
+      const now = time * 1000;
+      const reduced = useEnvStore.getState().reducedMotion;
+      still.reduced = reduced;
+      if (reduced) {
+        const index = stillIndexAt(journey.j, useMessageStore.getState().override);
+        if (index !== still.index) {
+          still.index = index;
+          cameraRig.settled = false;
+        }
+        // After a fade, the hidden copy must be refreshed with the frame now on screen.
+        if (copyPending && now >= crossfade.fadingUntil) renderGate.requestFrame(1);
+      }
+
+      if (!renderGate.shouldRender(now, cameraRig.settled)) {
+        lastRendered = null;
+        return;
+      }
+      still.sig = 0;
       advance(get().clock.elapsedTime + Math.min(dt, MAX_DELTA));
       engineFrames.rendered++;
+      if (reduced) {
+        const key = experiment.id ? `e:${experiment.id}:${still.sig}` : `s:${still.index}`;
+        if (lastKey !== null && key !== lastKey) {
+          crossfade.show(now);
+          copyPending = true;
+        } else if (now >= crossfade.fadingUntil) {
+          crossfade.copy(get().gl.domElement, now);
+          copyPending = false;
+        }
+        lastKey = key;
+      } else if (lastKey !== null) {
+        lastKey = null;
+        crossfade.clear();
+      }
+      if (lastRendered !== null) frameTiming.onFrame?.((time - lastRendered) * 1000);
+      lastRendered = time;
       if (first) {
         first = false;
         useEnvStore.setState({ engine: "ready", engineNote: null });
@@ -116,6 +163,8 @@ export function TickerBridge() {
         const info = get().gl.info;
         return { calls: info.render.calls, triangles: info.render.triangles };
       },
+      quality: () => ({ ...useEnvStore.getState().quality }),
+      camera: () => get().camera.position.toArray(),
       experiment: () => {
         const s = useExperimentStore.getState().status;
         return {

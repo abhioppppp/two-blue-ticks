@@ -42,10 +42,11 @@ function RouteLine() {
 
 export function StaticSet() {
   return (
-    <>
+    // Small parts may be skipped in wide shots on lower quality (lib/three/shadowDetail.ts).
+    <group userData={{ detail: true }}>
       <Network />
       <DataHall />
       <RouteLine />
-    </>
+    </group>
   );
 }

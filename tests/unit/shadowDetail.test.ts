@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BoxGeometry, Mesh, PerspectiveCamera, Scene, Vector3 } from "three";
-import { MIN_SIZE, resetShadowDetail, updateShadowDetail } from "@/lib/three/shadowDetail";
+import { BoxGeometry, Group, Mesh, PerspectiveCamera, Scene, Vector3 } from "three";
+import { MIN_SIZE, resetShadowDetail, setDrawMinSize, updateShadowDetail } from "@/lib/three/shadowDetail";
 
 function setup() {
   resetShadowDetail();
@@ -29,5 +29,39 @@ describe("shadow detail by shot size", () => {
     expect(button.castShadow).toBe(true);
     expect(glass.castShadow).toBe(false);
     expect(0.2 * Math.sqrt(3) * 0.5 / 5).toBeGreaterThan(MIN_SIZE);
+  });
+});
+
+describe("draw detail by shot size (Medium and Low)", () => {
+  it("skips tiny parts of the set in wide shots, keeps story objects and marked parts, and restores them", () => {
+    resetShadowDetail();
+    const scene = new Scene();
+    const set = new Group();
+    set.userData.detail = true;
+    const button = new Mesh(new BoxGeometry(0.2, 0.2, 0.2));
+    const hall = new Mesh(new BoxGeometry(6, 3, 6));
+    const router = new Mesh(new BoxGeometry(0.2, 0.2, 0.2));
+    router.userData.detail = false;
+    set.add(button, hall, router);
+    const token = new Mesh(new BoxGeometry(0.2, 0.2, 0.2)); // the message: not in the set
+    scene.add(set, token);
+    scene.updateMatrixWorld(true);
+    const camera = new PerspectiveCamera();
+    const target = new Vector3();
+    setDrawMinSize(0.012);
+    camera.position.set(0, 40, 30);
+    updateShadowDetail(scene, camera, target);
+    expect(button.layers.test(camera.layers)).toBe(false);
+    expect(hall.layers.test(camera.layers)).toBe(true);
+    expect(router.layers.test(camera.layers)).toBe(true);
+    expect(token.layers.test(camera.layers)).toBe(true);
+    camera.position.set(0, 3, 4);
+    updateShadowDetail(scene, camera, target);
+    expect(button.layers.test(camera.layers)).toBe(true);
+    // High draws everything.
+    camera.position.set(0, 40, 30);
+    setDrawMinSize(0);
+    updateShadowDetail(scene, camera, target);
+    expect(button.layers.test(camera.layers)).toBe(true);
   });
 });

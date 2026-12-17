@@ -3,13 +3,14 @@
 //   npm run build && npm run start -- -p 3210
 //   node scripts/measure-fps.mjs http://localhost:3210 desktop     (1440×900, DPR 1)
 //   node scripts/measure-fps.mjs http://localhost:3210 mobile4x    (390×844, DPR 2, CPU throttled 4×: a proxy, not a phone)
+//   A third argument picks the quality as Settings would (auto, high, medium, low); the default is automatic.
 // After a warm-up pass, scrolls each scene at a constant rate for 8 s and reports frames per second, median, p95 and
 // worst frame times, the slow frames with their journey position, and draw calls and triangles at four moments.
 // Then plays each "Try to break it" experiment on the overview and reports the same, with the most draw calls seen.
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("@playwright/test");
-const [base, which = "desktop"] = process.argv.slice(2);
+const [base, which = "desktop", quality = "auto"] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--ignore-gpu-blocklist"] });
 const ctxOpts =
   which === "desktop"
@@ -17,6 +18,8 @@ const ctxOpts =
     : { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 };
 const ctx = await browser.newContext(ctxOpts);
 const page = await ctx.newPage();
+// The same stored setting the Settings panel writes (stores/settings.ts).
+await page.addInitScript((q) => localStorage.setItem("tbt-settings", JSON.stringify({ state: { quality: q, motion: "system", sound: false }, version: 1 })), quality);
 await page.goto(base + "/", { timeout: 120000 });
 await page.waitForFunction(() => document.documentElement.dataset.engine === "ready", null, { timeout: 120000 });
 if (which === "mobile4x") {
@@ -91,7 +94,7 @@ async function statsAt(j) {
   return page.evaluate(() => ({ j: +window.__tbt.j().toFixed(2), ...window.__tbt.render() }));
 }
 
-const out = { which, gpu, viewport: ctxOpts.viewport, dpr: ctxOpts.deviceScaleFactor };
+const out = { which, gpu, viewport: ctxOpts.viewport, dpr: ctxOpts.deviceScaleFactor, quality, inEffect: await page.evaluate(() => window.__tbt.quality()) };
 // Warm-up pass (shader compile, texture upload), then the measured passes.
 await sweep(2.9, 6.0, 3);
 out.lock = await sweep(3.0, 4.0, 8);

@@ -123,7 +123,8 @@ export const CAMERA_DAMPING = { position: 6, target: 7, fov: 6, settle: 0.002 } 
 /**
  * "Try to break it": each experiment has its own shot of the miniature, closer than the overview where it can be.
  * The camera flies there from wherever it is, with the same damping as the journey. The portrait shots were found by
- * searching for the largest picture that keeps every stop and label in the free area (tests/unit/framing.test.ts).
+ * searching for the largest smallest device that keeps every device whole, and every label, in the free area, with
+ * every device within 80 of the camera so the fog (from 70) leaves it alone (D-79, tests/unit/framing.test.ts).
  */
 export const EXPERIMENT_SHOTS: Record<ExperimentId, StaticShot & { mobile: StaticShot }> = {
   // Your phone, the break before the tower, and the hall door: the first leg only.
@@ -131,27 +132,69 @@ export const EXPERIMENT_SHOTS: Record<ExperimentId, StaticShot & { mobile: Stati
     fov: 40,
     pos: [10.5, 19, 27.5],
     target: [10.5, 0.6, -1.0],
-    mobile: { fov: 54, pos: [-16.5, 20, 13.3], target: [11.5, 0, -2.7] },
+    mobile: { fov: 50, pos: [-19.9, 22, -10.6], target: [9.9, 0, 2.7] },
   },
   // Your phone, the file store in front of the hall, your friend's phone.
   photo: {
     fov: 40,
     pos: [17.5, 29.5, 42.5],
     target: [17.5, 0, 1.2],
-    mobile: { fov: 58, pos: [-17.7, 20, 9.7], target: [16.3, 0, 1.7] },
+    mobile: { fov: 50, pos: [-28.6, 32.8, 14.2], target: [17.7, 0, -0.8] },
   },
   // Your phone, the hall and the three members behind your friend's phone.
   group: {
     fov: 40,
     pos: [18.5, 31, 42.5],
     target: [18.5, 0, -2.8],
-    mobile: { fov: 50, pos: [-25.5, 46, 23], target: [20.5, 0, -1] },
+    mobile: { fov: 50, pos: [-31.5, 30, 10.1], target: [19.4, 0, -0.7] },
   },
-  // Both phones with a laptop behind each. Portrait: high, so the laptops behind the phones stay apart.
+  // Both phones with a laptop behind each.
   laptop: {
     fov: 40,
     pos: [17, 32, 44.5],
     target: [17, 0, -2.6],
-    mobile: { fov: 58, pos: [-28.3, 46, 5.1], target: [17.7, 0, -2.9] },
+    mobile: { fov: 50, pos: [-34.3, 31.2, -17.2], target: [17.1, 0, -0.5] },
   },
 };
+
+/**
+ * Reduced motion (DECISIONS.md D-78): no camera flights. The camera holds one still shot per stretch of the story and
+ * cross-fades to the next (lib/three/crossfade.ts). The message still moves with the scroll, inside each still. A
+ * still starts at `from`, or when the capsule leaves the server (`"leave"`, which depends on the online switch).
+ * Each still keeps the message in the free area for its whole stretch (tests/unit/framing.test.ts).
+ */
+export interface Still {
+  from: number | "leave";
+  shot: StaticShot & { mobile?: StaticShot };
+}
+
+export const STILLS: readonly Still[] = [
+  // 0 Type: on your phone.
+  { from: 0, shot: { fov: 38, pos: [3.8, 8.4, 7.6], target: [0, 0.3, 0.6] } },
+  // 1 Keys: the same phone while the memory card plays.
+  { from: 0.95, shot: { fov: 38, pos: [3.6, 8.0, 7.3], target: [0, 0.35, 0.4], mobile: MEMORY_HOLD_MOBILE[0] } },
+  // 2 Shared secret: the whole table.
+  { from: 2.1, shot: { fov: 40, ...WIDE_ROUTE } },
+  // 3 Lock: the open capsule over the slip, then the closed capsule.
+  { from: 2.88, shot: { fov: 40, pos: [2.6, 4.6, 6.2], target: [0, 1.05, 0.4], mobile: LOCK_MOBILE.open } },
+  { from: 3.6, shot: { fov: 40, pos: [-2.2, 4.4, 6.0], target: [0, 1.05, 0.4], mobile: LOCK_MOBILE.closed } },
+  // 4 Travel: the first leg, your phone to the hall door.
+  {
+    from: 3.97,
+    shot: { fov: 40, pos: [10.0, 17.5, 26.5], target: [9.4, 1.2, -1.0], mobile: { fov: 54, pos: [-16.5, 20, 13.3], target: [11.5, 0, -2.7] } },
+  },
+  // 5 Server: the hall, then the scanner.
+  { from: 5.06, shot: { fov: 42, pos: [24.5, 13, 19], target: [22, 0.5, 0] } },
+  { from: 5.26, shot: { fov: 40, ...SCANNER } },
+  // 6 The shelf.
+  { from: 6.02, shot: { fov: 42, ...SHELF } },
+  // 7 Out of the hall to your friend's phone, and the delivery receipt home: the whole table.
+  { from: "leave", shot: { fov: 40, pos: WIDE_ROUTE.pos, target: WIDE_ROUTE.target, mobile: { ...WIDE_ROUTE.mobile, fov: 58 } } },
+  // 8 Unlock: your friend's phone.
+  { from: 7.86, shot: { fov: 40, ...FRIEND_OPEN } },
+  // 9 Read: the whole table for the read receipt, then your phone's blue ticks.
+  { from: 9.15, shot: { fov: 42, ...WIDE_ROUTE } },
+  { from: 9.75, shot: { fov: 40, ...YOUR_CLOSE } },
+  // 10 The overview.
+  { from: 10.2, shot: { fov: 40, pos: [17, 36, 51], target: [17, 0, -0.5], mobile: { fov: 56, pos: [-32, 36, 12], target: [13, 0, -0.5] } } },
+];

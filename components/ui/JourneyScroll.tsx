@@ -6,6 +6,7 @@ import { gsap, ScrollTrigger } from "@/lib/animation/gsap";
 import { layout, resumePendingJump, scrollToOffset, settlePendingJump } from "@/lib/animation/scroll";
 import { offsetFor, progressAt } from "@/lib/journey/progress";
 import { journey, setProgress } from "@/lib/journey/runtime";
+import { useJourneyStore } from "@/stores/journey";
 
 /** Id of the element whose top marks the end of the journey (j = 11): the start of the footer's run-up. */
 export const JOURNEY_END_ID = "journey-end";
@@ -17,6 +18,16 @@ export const JOURNEY_END_ID = "journey-end";
  */
 export function JourneyScroll() {
   useEffect(() => {
+    // Read-only test hook for the journey's numbers, which work without the 3D view too (the illustrated version).
+    // The 3D engine adds its own readings on top (engine/TickerBridge.tsx). Never the message text.
+    if (!window.__tbt) {
+      window.__tbt = {
+        j: () => journey.j,
+        state: () => useJourneyStore.getState().snap.state,
+        ticks: () => useJourneyStore.getState().snap.ticks,
+        who: () => useJourneyStore.getState().snap.who,
+      } as NonNullable<Window["__tbt"]>;
+    }
     const measure = () => {
       const y = window.scrollY;
       layout.sections = SCENE_IDS.map((id) => {

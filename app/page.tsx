@@ -8,6 +8,7 @@ import { ExperimentDriver } from "@/components/ui/ExperimentDriver";
 import { JOURNEY_END_ID, JourneyScroll } from "@/components/ui/JourneyScroll";
 import { MotionSync } from "@/components/ui/MotionSync";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
+import { SoundSync } from "@/components/ui/SoundSync";
 import { SCENES } from "@/config/journey";
 import { CAPTIONS, DISCLAIMER } from "@/content/captions";
 import { SITE } from "@/content/site";
@@ -27,6 +28,7 @@ export default function Page() {
       <SmoothScroll />
       <JourneyScroll />
       <ExperimentDriver />
+      <SoundSync />
       <Chrome />
       <Captions />
       <DeeperPanel />

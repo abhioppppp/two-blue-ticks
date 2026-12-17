@@ -6,6 +6,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Group, Mesh, Vector3 } from "three";
 import { EXP_SCALE, EXP_WORLD, GROUP, LAPTOP, NET, PHOTO, type ExperimentId } from "@/config/experiments";
 import { experiment, networkUp } from "@/lib/experiments/runtime";
+import { still, travel } from "@/lib/motion/still";
 import {
   above,
   along,
@@ -104,11 +105,11 @@ function NetworkRun({ kit }: { kit: Kit }) {
     const sinceLost = s.lost ? t - s.lost.at : Infinity;
 
     if (s.phase === "ready") place(cap.current, setVec(tmp, TOPS.you), S * grow(t, 0, 0.4));
-    else if (s.phase === "sending") place(cap.current, toServer.getPointAt(smooth(s.progress), tmp), S);
+    else if (s.phase === "sending") place(cap.current, toServer.getPointAt(smooth(travel(s.progress)), tmp), S);
     else if (s.phase === "arrived") place(cap.current, setVec(tmp, TOPS.scanner), S);
     else {
       // Waiting on your phone: back in after a loss; out to the break and back on each failed try.
-      const u = s.hop !== null ? EXP_WORLD.cutAt * Math.sin(Math.PI * s.hop) : 0;
+      const u = s.hop !== null && !still.reduced ? EXP_WORLD.cutAt * Math.sin(Math.PI * s.hop) : 0;
       place(cap.current, u > 0 ? toServer.getPointAt(u, tmp) : setVec(tmp, TOPS.you), S * (sinceLost < NET.lostFade ? smooth(sinceLost / NET.lostFade) : 1));
     }
     // The capsule that was on its way when the network was cut: it never arrives.

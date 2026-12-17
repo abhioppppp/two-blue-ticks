@@ -2,20 +2,23 @@
 
 import { useEffect, useRef } from "react";
 import { memorySlot } from "@/components/canvas/memorySlot";
+import { MemoryIllustration } from "@/components/fallback/MemoryIllustration";
 import { FLASHBACK_LABEL } from "@/content/captions";
 import { gsap } from "@/lib/animation/gsap";
 import { flashbackWeight } from "@/lib/journey/flashback";
 import { journey } from "@/lib/journey/runtime";
+import { showsIllustrations, useEnvStore } from "@/stores/env";
 
 /**
  * Scene 1, the flashback: an inset "memory card" while the camera stays on your phone and the message (DECISIONS.md
  * D-38, D-39). The card is HTML: a cool frame and a clear label. Its window is left empty; the 3D install moment is
- * drawn into that rectangle on the one canvas. Opacity follows journey progress every tick, so the card and the 3D
+ * drawn into that rectangle on the one canvas (or, in the illustrated version, an SVG drawing fills it). Opacity follows journey progress every tick, so the card and the 3D
  * inset fade together and nothing depends on time.
  */
 export function MemoryCard() {
   const card = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLDivElement>(null);
+  const illustrated = useEnvStore((s) => showsIllustrations(s.engine));
 
   useEffect(() => {
     memorySlot.current = slot.current;
@@ -48,7 +51,10 @@ export function MemoryCard() {
     >
       {/* The window: transparent, so the canvas shows through. Its frame is an outer shadow, which also covers the
           square corners of the canvas rectangle outside the rounded edge. */}
-      <div ref={slot} className="memory-window aspect-[16/10] w-full rounded-[0.85rem] md:aspect-[16/11]" />
+      <div ref={slot} className="memory-window aspect-[16/10] w-full overflow-hidden rounded-[0.85rem] md:aspect-[16/11]">
+        {/* Without the 3D view, the install moment is drawn here instead. */}
+        {illustrated && <MemoryIllustration />}
+      </div>
       <p className="absolute top-0 left-1/2 flex -translate-x-1/2 -translate-y-[62%] items-center gap-1.5 rounded-pill bg-flashback px-3 py-1 text-[0.8rem] font-semibold whitespace-nowrap text-ink shadow-sm ring-1 ring-graphite/25 md:gap-2 md:px-4 md:text-sm">
         <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true">
           <path d="M3.2 5.2 A5.6 5.6 0 1 1 2.6 9.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
