@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two Blue Ticks: concept B, Paper Post</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="board.css" />
+    <style>
+      :root {
+        --page: #eef0ee;
+        --card: #fbfbf9;
+        --ink: #241f1a;
+        --ink-soft: #5c554d;
+        --line: #d3cfc7;
+        --amber: #ef9f2e;
+        --amber-ink: #2a1b06;
+        --violet: #4b2db5;
+        --blue: #1858c6;
+        --display: "Fraunces", serif;
+        --text: "Source Sans 3", sans-serif;
+        --mono: "IBM Plex Mono", monospace;
+        --display-weight: 600;
+        --display-tracking: -0.005em;
+        --display-tracking-big: -0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <div>
+          <p class="doc">Concept board B of 3. A design document for Phase 0, not application code.</p>
+          <h1>Paper Post</h1>
+          <p class="lede">
+            A papercraft diorama: folded card buildings, cut-paper towers and a post room. The message is a printed slip
+            sealed in a stiff violet card capsule.
+          </p>
+        </div>
+        <div class="verdict">
+          <strong>The warm, crafted option</strong>
+          <p>
+            Paper makes "a message you can hold" instantly familiar and reads as handmade. It is the gentlest of the
+            three, and the hardest to give real weight to.
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="pal">
+        <h2 id="pal">Palette</h2>
+        <p class="intro">Same three meanings, tuned a little deeper to sit on white card. The set is white card, grey card and pale kraft, with crisp short shadows like layered paper.</p>
+        <div class="swatches">
+          <div class="sw meaning"><div class="chip" style="background: #ef9f2e; color: #2a1b06">Readable</div><div class="meta"><b>Saffron #EF9F2E</b><span>Dark ink on it: 7.7:1. Never text colour.</span></div></div>
+          <div class="sw meaning"><div class="chip" style="background: #4b2db5; color: #fff">Encrypted</div><div class="meta"><b>Ink violet #4B2DB5</b><span>White on it: 9.0:1.</span></div></div>
+          <div class="sw meaning"><div class="chip" style="background: #1858c6; color: #fff">Receipts</div><div class="meta"><b>Postal blue #1858C6</b><span>White on it: 6.5:1.</span></div></div>
+          <div class="sw"><div class="chip" style="background: #fbfaf7">White card</div><div class="meta"><b>#FBFAF7</b><span>Phones, buildings</span></div></div>
+          <div class="sw"><div class="chip" style="background: #deddd7">Grey card</div><div class="meta"><b>#DEDDD7</b><span>Floors, cables</span></div></div>
+          <div class="sw"><div class="chip" style="background: #e6d3ba">Pale kraft</div><div class="meta"><b>#E6D3BA</b><span>Friend's phone, belts</span></div></div>
+          <div class="sw"><div class="chip" style="background: #3f3b37; color: #fff">Graphite</div><div class="meta"><b>#3F3B37</b><span>Keys</span></div></div>
+          <div class="sw"><div class="chip" style="background: #241f1a; color: #fff">Ink</div><div class="meta"><b>#241F1A</b><span>Text: 15.4:1 on white card</span></div></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="typ">
+        <h2 id="typ">Type</h2>
+        <p class="intro">A soft, slightly wonky optical-size serif for headlines and the slip (it looks printed), a plain humanist sans for reading, and a typewriter-like mono for ciphertext.</p>
+        <div class="type">
+          <div class="spec">
+            <p class="role">Display: Fraunces (headlines, the printed slip)</p>
+            <p class="big">Two Blue Ticks</p>
+            <p class="mid">The server knows where it's going, not what it says.</p>
+            <p class="lic">SIL Open Font License 1.1. Variable, with an optical-size axis.</p>
+          </div>
+          <div class="spec">
+            <p class="role">Text: Source Sans 3 (captions, interface, panels)</p>
+            <p class="body">Your phone makes its own keys. The private ones never leave it.</p>
+            <p class="body" style="font-size: 15px">Who can read it? You and your friend. Delivered. Read.</p>
+            <p class="lic">SIL Open Font License 1.1. Hindi and Tamil fall back to Noto Sans Devanagari and Tamil.</p>
+          </div>
+          <div class="spec">
+            <p class="role">Mono: IBM Plex Mono (ciphertext and keys only)</p>
+            <p class="mono" data-sample="ct"></p>
+            <p class="body" style="font-size: 15px">Real AES-256-CBC output of "Reached home safe?".</p>
+            <p class="lic">SIL Open Font License 1.1.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mat">
+        <h2 id="mat">Materials and light</h2>
+        <div class="mat">
+          <figure>
+            <div class="plate" data-materials></div>
+            <div class="plate" data-ramp></div>
+          </figure>
+          <ul>
+            <li><b>Card stock</b> with visible fold lines and slightly rounded cut edges. Flat shading with a thin darker edge.</li>
+            <li><b>Tracing paper</b> instead of frosted glass for walls: lets light through, shows what is inside.</li>
+            <li><b>Coated card</b> for the slip and capsule: a little sheen, so the message still stands apart.</li>
+            <li><b>Hard, short shadows</b> like a lamp close to a paper model. Morning to afternoon still shifts the tint.</li>
+            <li>Paper texture is a 256 px tiling normal map: cheap, but it is a texture every tier must load.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="tk">
+        <h2 id="tk">Ticks and the indicator</h2>
+        <p class="intro">The same original glyphs, drawn as if cut from card. Every state has a word as well as a colour.</p>
+        <div class="glyphs">
+          <span class="glyph"><span data-tick="clock"></span>Sending</span>
+          <span class="glyph"><span data-tick="sent"></span>Sent</span>
+          <span class="glyph"><span data-tick="delivered"></span>Delivered</span>
+          <span class="glyph"><span data-tick="read"></span>Read</span>
+          <span class="who" style="background: var(--amber); color: var(--amber-ink)">You</span>
+          <span class="who" style="background: var(--violet); color: #fff">Nobody in between</span>
+          <span class="who" style="background: var(--amber); color: var(--amber-ink)">You and your friend</span>
+        </div>
+      </section>
+
+      <section aria-labelledby="fr">
+        <h2 id="fr">Frames: scenes 0, 3, 5 and 8</h2>
+        <p class="intro">Desktop at 1440 by 900 and mobile at 390 by 844. The interface layer is HTML in the build.</p>
+        <div class="scene">
+          <div class="frame" data-frame="0:d"></div>
+          <div class="side"><h3>0. Type</h3><div class="frame m" data-frame="0:m"></div><p class="note">A card phone on a paper desk. Typing prints the slip line by line, like a label maker.</p></div>
+        </div>
+        <div class="scene">
+          <div class="frame" data-frame="3:d"></div>
+          <div class="side"><h3>3. Lock</h3><div class="frame m" data-frame="3:m"></div><p class="note">The card capsule folds shut around the slip. Paper can crease and snap, but it struggles to feel like a vault.</p></div>
+        </div>
+        <div class="scene">
+          <div class="frame" data-frame="5:d"></div>
+          <div class="side"><h3>5. Server</h3><div class="frame m" data-frame="5:m"></div><p class="note">A paper post room. The sorter reads the address tag, then holds the capsule up to the light and sees only scramble.</p></div>
+        </div>
+        <div class="scene">
+          <div class="frame" data-frame="8:d"></div>
+          <div class="side"><h3>8. Unlock</h3><div class="frame m" data-frame="8:m"></div><p class="note">The capsule unfolds like an envelope and the slip lifts out, in the afternoon light.</p></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="sr">
+        <h2 id="sr">Strengths and risks</h2>
+        <div class="cols">
+          <div>
+            <h3>Why it works</h3>
+            <ul>
+              <li>The most approachable: everyone has folded paper and posted a letter.</li>
+              <li>Crisp edges and flat colour read clearly on small phone screens.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Watch out for</h3>
+            <ul>
+              <li>The post metaphor invites a misleading idea: a letter is opened at a sorting office, an encrypted message never is.</li>
+              <li>Paper has no weight, so the "vault closing" moment is weaker.</li>
+              <li>Serif headlines with warm paper sit close to a common generated-page look; it needs care to feel specific.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer>Two Blue Ticks, Phase 0. Independent educational project. Not affiliated with, endorsed by or sponsored by WhatsApp or Meta.</footer>
+    </main>
+    <script src="frames.js"></script>
+    <script>
+      TBT.render({
+        key: "b",
+        style: "paper",
+        fonts: {
+          display: "'Fraunces', serif",
+          text: "'Source Sans 3', sans-serif",
+          mono: "'IBM Plex Mono', monospace",
+          slip: "'Fraunces', serif",
+        },
+        displayWeight: 600,
+        displayTracking: -0.2,
+        slipWeight: 600,
+        ink: "#241F1A",
+        inkSoft: "#5C554D",
+        line: "#D3CFC7",
+        glass: "#FFFFFF",
+        screen: "#FFFFFF",
+        screenHeader: "#F3F1EC",
+        bubbleOther: "#ECE9E3",
+        set1: "#FBFAF7",
+        set2: "#DEDDD7",
+        clay: "#E6D3BA",
+        graphite: "#3F3B37",
+        amber: "#EF9F2E",
+        amberDeep: "#A86400",
+        amberInk: "#2A1B06",
+        violet: "#4B2DB5",
+        violetInk: "#FFFFFF",
+        blue: "#1858C6",
+        tickGrey: "#77716A",
+        bg2: "#EEF0EE",
+        morning: ["#E7ECEB", "#E4E6E2"],
+        afternoon: ["#F2E6D6", "#EEE2D3"],
+        shadowMorning: "#7C8790",
+        shadowAfternoon: "#9C7A5A",
+      });
+    </script>
+  </body>
+</html>

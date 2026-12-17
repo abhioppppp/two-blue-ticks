@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two Blue Ticks: concept A, Tabletop Model</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=JetBrains+Mono:wght@400;600&display=swap"
+    />
+    <link rel="stylesheet" href="board.css" />
+    <style>
+      :root {
+        --page: #f1f2ef;
+        --card: #fbfbf9;
+        --ink: #1d2329;
+        --ink-soft: #525b64;
+        --line: #d3d6d6;
+        --amber: #f4a62a;
+        --amber-ink: #2a1b06;
+        --violet: #5634d0;
+        --blue: #1662db;
+        --display: "Bricolage Grotesque", sans-serif;
+        --text: "Atkinson Hyperlegible Next", sans-serif;
+        --mono: "JetBrains Mono", monospace;
+        --display-weight: 700;
+        --display-tracking: -0.01em;
+        --display-tracking-big: -0.035em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <div>
+          <p class="doc">Concept board A of 3. A design document for Phase 0, not application code.</p>
+          <h1>Tabletop Model</h1>
+          <p class="lede">
+            An architect's model of the internet, built in white plaster and frosted acrylic on a sunlit table. The
+            message is the only coloured, glossy thing in it.
+          </p>
+        </div>
+        <div class="verdict">
+          <strong>Recommended</strong>
+          <p>
+            It reads as a real system made small, which earns trust from engineers, while the plain white set lets
+            amber, violet and blue carry the story for everyone else. It also suits the brief most literally.
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="pal">
+        <h2 id="pal">Palette</h2>
+        <p class="intro">
+          Three colours carry meaning and never decorate. The set is plaster, pale grey card and pale clay, so the
+          meaning colours are the most saturated things on screen. Contrast ratios are measured (WCAG 2.2).
+        </p>
+        <div class="swatches">
+          <div class="sw meaning"><div class="chip" style="background: #f4a62a; color: #2a1b06">Readable</div><div class="meta"><b>Marigold #F4A62A</b><span>Dark ink #2A1B06 on it: 8.2:1. Never used as text colour (2.0:1 on white).</span></div></div>
+          <div class="sw meaning"><div class="chip" style="background: #5634d0; color: #fff">Encrypted</div><div class="meta"><b>Deep violet #5634D0</b><span>White on it: 7.5:1. Always paired with a lock or the capsule shape.</span></div></div>
+          <div class="sw meaning"><div class="chip" style="background: #1662db; color: #fff">Receipts</div><div class="meta"><b>Receipt blue #1662DB</b><span>White on it: 5.5:1. As text on plaster: 5.0:1.</span></div></div>
+          <div class="sw"><div class="chip" style="background: #f5f4f0">Plaster</div><div class="meta"><b>#F5F4F0</b><span>Phones, racks, walls</span></div></div>
+          <div class="sw"><div class="chip" style="background: #dcdfe0">Grey card</div><div class="meta"><b>#DCDFE0</b><span>Floors, cables, secondary parts</span></div></div>
+          <div class="sw"><div class="chip" style="background: #e8d5c6">Pale clay</div><div class="meta"><b>#E8D5C6</b><span>Your friend's phone, warm accents</span></div></div>
+          <div class="sw"><div class="chip" style="background: #4a4f55; color: #fff">Graphite</div><div class="meta"><b>#4A4F55</b><span>Keys. Neutral, so keys never borrow a meaning colour.</span></div></div>
+          <div class="sw"><div class="chip" style="background: #1d2329; color: #fff">Ink</div><div class="meta"><b>#1D2329</b><span>Text: 14.4:1 on plaster. Soft ink #525B64: 5.6:1.</span></div></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="typ">
+        <h2 id="typ">Type</h2>
+        <p class="intro">A characterful grotesque for headlines and the slip, a face designed for legibility for everything people read, and a mono only for ciphertext and keys.</p>
+        <div class="type">
+          <div class="spec">
+            <p class="role">Display: Bricolage Grotesque (headlines, the printed slip)</p>
+            <p class="big">Two Blue Ticks</p>
+            <p class="mid">The server knows where it's going, not what it says.</p>
+            <p class="lic">SIL Open Font License 1.1. Web use allowed. Self-hosted through next/font.</p>
+          </div>
+          <div class="spec">
+            <p class="role">Text: Atkinson Hyperlegible Next (captions, interface, panels)</p>
+            <p class="body">Your phone makes its own keys. The private ones never leave it.</p>
+            <p class="body" style="font-size: 15px">Who can read it? You and your friend. Delivered. Read.</p>
+            <p class="lic">SIL Open Font License 1.1, Braille Institute. Latin only: Hindi and Tamil fall back to Noto Sans Devanagari and Noto Sans Tamil (both OFL).</p>
+          </div>
+          <div class="spec">
+            <p class="role">Mono: JetBrains Mono (ciphertext and keys only)</p>
+            <p class="mono" data-sample="ct"></p>
+            <p class="body" style="font-size: 15px">Real AES-256-CBC output of "Reached home safe?", made with Web Crypto for this board.</p>
+            <p class="lic">SIL Open Font License 1.1.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mat">
+        <h2 id="mat">Materials and light</h2>
+        <div class="mat">
+          <figure>
+            <div class="plate" data-materials></div>
+            <div class="plate" data-ramp></div>
+          </figure>
+          <ul>
+            <li><b>Matte plaster</b> for everything that carries the message: phones, towers, racks. Roughness 0.9, no texture maps.</li>
+            <li><b>Frosted acrylic</b> for walls and phone shells, so we can see inside without going dark. Transmission on High, plain alpha on Low.</li>
+            <li><b>Glossy lacquer</b> on the message only: the slip and the capsule. Gloss marks the main character in every frame.</li>
+            <li><b>Daylight from one window</b>, upper left, with large soft shadows. Cool morning at scene 0, golden afternoon by scene 10.</li>
+            <li><b>Tilt-shift depth of field</b> sells the miniature, on High tier only. No bloom: it vanishes on light backgrounds.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="tk">
+        <h2 id="tk">Ticks and the indicator</h2>
+        <p class="intro">Original glyphs: chunky, round-capped checks side by side with a clear gap, and a clock with one hand. Every state also has a word, so colour is never the only signal.</p>
+        <div class="glyphs">
+          <span class="glyph"><span data-tick="clock"></span>Sending</span>
+          <span class="glyph"><span data-tick="sent"></span>Sent</span>
+          <span class="glyph"><span data-tick="delivered"></span>Delivered</span>
+          <span class="glyph"><span data-tick="read"></span>Read</span>
+          <span class="who" style="background: var(--amber); color: var(--amber-ink)">You</span>
+          <span class="who" style="background: var(--violet); color: #fff">Nobody in between</span>
+          <span class="who" style="background: var(--amber); color: var(--amber-ink)">You and your friend</span>
+        </div>
+      </section>
+
+      <section aria-labelledby="fr">
+        <h2 id="fr">Frames: scenes 0, 3, 5 and 8</h2>
+        <p class="intro">Desktop at 1440 by 900 and mobile at 390 by 844, drawn at those sizes. Everything outside the 3D set (status card, route map, caption, buttons) is HTML in the build.</p>
+
+        <div class="scene">
+          <div class="frame" data-frame="0:d"></div>
+          <div class="side">
+            <h3>0. Type</h3>
+            <div class="frame m" data-frame="0:m"></div>
+            <p class="note">Morning light. The phone screen mirrors what you type in the real HTML input, live. On mobile the composer sits in the bottom sheet, so the keyboard pushes it up rather than covering it.</p>
+          </div>
+        </div>
+        <div class="scene">
+          <div class="frame" data-frame="3:d"></div>
+          <div class="side">
+            <h3>3. Lock</h3>
+            <div class="frame m" data-frame="3:m"></div>
+            <p class="note">Inside the phone, walls frosted. A fresh graphite key drops into the latch; the halves close with weight; amber letters turn into violet ciphertext from left to right.</p>
+          </div>
+        </div>
+        <div class="scene">
+          <div class="frame" data-frame="5:d"></div>
+          <div class="side">
+            <h3>5. Server</h3>
+            <div class="frame m" data-frame="5:m"></div>
+            <p class="note">The wow moment: an open-roofed hall. The scanner reads the delivery label easily, then shows gibberish for the contents. One tick clicks into the status card.</p>
+          </div>
+        </div>
+        <div class="scene">
+          <div class="frame" data-frame="8:d"></div>
+          <div class="side">
+            <h3>8. Unlock</h3>
+            <div class="frame m" data-frame="8:m"></div>
+            <p class="note">Golden afternoon. Your friend's pale clay phone, opened up. The private key turns, the halves fall away, and the visitor's own words rise out in amber.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="sr">
+        <h2 id="sr">Strengths and risks</h2>
+        <div class="cols">
+          <div>
+            <h3>Why it works</h3>
+            <ul>
+              <li>One rule does the work: matte means infrastructure, gloss and colour mean the message.</li>
+              <li>Architectural models are read as "a true picture, simplified", which matches our accuracy stance.</li>
+              <li>Cheapest of the three to render: matte materials, few textures, mostly procedural geometry.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Watch out for</h3>
+            <ul>
+              <li>White on white can go flat. Shadows, ambient occlusion and the grey card floor must hold the contrast.</li>
+              <li>Frosted acrylic (transmission) is costly; Low tier swaps it for plain transparency.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer>Two Blue Ticks, Phase 0. Independent educational project. Not affiliated with, endorsed by or sponsored by WhatsApp or Meta.</footer>
+    </main>
+    <script src="frames.js"></script>
+    <script>
+      TBT.render({
+        key: "a",
+        style: "clay",
+        fonts: {
+          display: "'Bricolage Grotesque', sans-serif",
+          text: "'Atkinson Hyperlegible Next', sans-serif",
+          mono: "'JetBrains Mono', monospace",
+          slip: "'Bricolage Grotesque', sans-serif",
+        },
+        displayWeight: 700,
+        displayTracking: -0.4,
+        slipWeight: 700,
+        ink: "#1D2329",
+        inkSoft: "#525B64",
+        line: "#C9CDD0",
+        glass: "#FFFFFF",
+        screen: "#FBFBF9",
+        screenHeader: "#EFF0ED",
+        bubbleOther: "#E4E7E6",
+        set1: "#F5F4F0",
+        set2: "#DCDFE0",
+        clay: "#E8D5C6",
+        graphite: "#4A4F55",
+        amber: "#F4A62A",
+        amberDeep: "#B86E00",
+        amberInk: "#2A1B06",
+        violet: "#5634D0",
+        violetInk: "#FFFFFF",
+        blue: "#1662DB",
+        tickGrey: "#6F7680",
+        bg2: "#EEF1F2",
+        morning: ["#E3EAF0", "#E6E9E6"],
+        afternoon: ["#F7E8D6", "#F1E3D4"],
+        shadowMorning: "#5E6E80",
+        shadowAfternoon: "#8A5A3A",
+      });
+    </script>
+  </body>
+</html>

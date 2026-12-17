@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two Blue Ticks: concept C, Toy Works</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Martian+Mono:wght@400;600&family=Unbounded:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="board.css" />
+    <style>
+      :root {
+        --page: #eef1f6;
+        --card: #fbfcfe;
+        --ink: #1b1f2c;
+        --ink-soft: #525a6e;
+        --line: #cbd0dc;
+        --amber: #ffb21f;
+        --amber-ink: #2a1b06;
+        --violet: #6236ea;
+        --blue: #0b63f0;
+        --display: "Unbounded", sans-serif;
+        --text: "Figtree", sans-serif;
+        --mono: "Martian Mono", monospace;
+        --display-weight: 600;
+        --display-tracking: -0.01em;
+        --display-tracking-big: -0.03em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <div>
+          <p class="doc">Concept board C of 3. A design document for Phase 0, not application code.</p>
+          <h1>Toy Works</h1>
+          <p class="lede">
+            A premium toy playset in soft-touch plastic: chunky rounded phones, a click-together tower, a conveyor-belt
+            sorting hall. The message rides in a glossy snap capsule.
+          </p>
+        </div>
+        <div class="verdict">
+          <strong>The loudest option</strong>
+          <p>
+            The most fun to watch and the strongest 25-second clip. It risks looking like a children's explainer, which
+            undercuts the engineering panels.
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="pal">
+        <h2 id="pal">Palette</h2>
+        <p class="intro">Brighter, more saturated meaning colours to compete with glossy highlights. The set is cool white and grey plastic with pale clay accents.</p>
+        <div class="swatches">
+          <div class="sw meaning"><div class="chip" style="background: #ffb21f; color: #2a1b06">Readable</div><div class="meta"><b>Sunflower #FFB21F</b><span>Dark ink on it: 9.3:1. Never text colour.</span></div></div>
+          <div class="sw meaning"><div class="chip" style="background: #6236ea; color: #fff">Encrypted</div><div class="meta"><b>Grape #6236EA</b><span>White on it: 6.5:1.</span></div></div>
+          <div class="sw meaning"><div class="chip" style="background: #0b63f0; color: #fff">Receipts</div><div class="meta"><b>Signal blue #0B63F0</b><span>White on it: 5.2:1.</span></div></div>
+          <div class="sw"><div class="chip" style="background: #f6f7fb">White plastic</div><div class="meta"><b>#F6F7FB</b><span>Phones, racks</span></div></div>
+          <div class="sw"><div class="chip" style="background: #d6dbe6">Grey plastic</div><div class="meta"><b>#D6DBE6</b><span>Floors, belts</span></div></div>
+          <div class="sw"><div class="chip" style="background: #eed6cb">Pale clay</div><div class="meta"><b>#EED6CB</b><span>Friend's phone</span></div></div>
+          <div class="sw"><div class="chip" style="background: #3b4152; color: #fff">Graphite</div><div class="meta"><b>#3B4152</b><span>Keys</span></div></div>
+          <div class="sw"><div class="chip" style="background: #1b1f2c; color: #fff">Ink</div><div class="meta"><b>#1B1F2C</b><span>Text: 15.2:1 on white plastic</span></div></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="typ">
+        <h2 id="typ">Type</h2>
+        <p class="intro">A wide, rounded geometric display face that looks moulded, a friendly sans for reading, and a wide mono for ciphertext.</p>
+        <div class="type">
+          <div class="spec">
+            <p class="role">Display: Unbounded (headlines)</p>
+            <p class="big" style="font-size: 44px">Two Blue Ticks</p>
+            <p class="mid" style="font-size: 22px">The server knows where it's going, not what it says.</p>
+            <p class="lic">SIL Open Font License 1.1. Wide letters cost line length on mobile.</p>
+          </div>
+          <div class="spec">
+            <p class="role">Text: Figtree (captions, interface, panels, the slip)</p>
+            <p class="body">Your phone makes its own keys. The private ones never leave it.</p>
+            <p class="body" style="font-size: 15px">Who can read it? You and your friend. Delivered. Read.</p>
+            <p class="lic">SIL Open Font License 1.1. Hindi and Tamil fall back to Noto Sans Devanagari and Tamil.</p>
+          </div>
+          <div class="spec">
+            <p class="role">Mono: Martian Mono (ciphertext and keys only)</p>
+            <p class="mono" data-sample="ct"></p>
+            <p class="body" style="font-size: 15px">Real AES-256-CBC output of "Reached home safe?".</p>
+            <p class="lic">SIL Open Font License 1.1.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="mat">
+        <h2 id="mat">Materials and light</h2>
+        <div class="mat">
+          <figure>
+            <div class="plate" data-materials></div>
+            <div class="plate" data-ramp></div>
+          </figure>
+          <ul>
+            <li><b>Soft-touch plastic</b> for the set: low gloss, big radii, visible parting lines.</li>
+            <li><b>Clear plastic</b> shells for walls and phone backs, like see-through toys.</li>
+            <li><b>High-gloss</b> capsule and slip with sharp highlights: needs an environment map on every tier.</li>
+            <li><b>Bright studio light</b> with a softbox key and a fill; shadows softer and shorter than A.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="tk">
+        <h2 id="tk">Ticks and the indicator</h2>
+        <p class="intro">The same original glyphs, set on rounded plastic keys. Every state has a word as well as a colour.</p>
+        <div class="glyphs">
+          <span class="glyph"><span data-tick="clock"></span>Sending</span>
+          <span class="glyph"><span data-tick="sent"></span>Sent</span>
+          <span class="glyph"><span data-tick="delivered"></span>Delivered</span>
+          <span class="glyph"><span data-tick="read"></span>Read</span>
+          <span class="who" style="background: var(--amber); color: var(--amber-ink)">You</span>
+          <span class="who" style="background: var(--violet); color: #fff">Nobody in between</span>
+          <span class="who" style="background: var(--amber); color: var(--amber-ink)">You and your friend</span>
+        </div>
+      </section>
+
+      <section aria-labelledby="fr">
+        <h2 id="fr">Frames: scenes 0, 3, 5 and 8</h2>
+        <p class="intro">Desktop at 1440 by 900 and mobile at 390 by 844. The interface layer is HTML in the build.</p>
+        <div class="scene">
+          <div class="frame" data-frame="0:d"></div>
+          <div class="side"><h3>0. Type</h3><div class="frame m" data-frame="0:m"></div><p class="note">A chunky toy phone on a playmat. The slip pops out of a slot as you type.</p></div>
+        </div>
+        <div class="scene">
+          <div class="frame" data-frame="3:d"></div>
+          <div class="side"><h3>3. Lock</h3><div class="frame m" data-frame="3:m"></div><p class="note">The capsule snaps shut with a satisfying click and a squash-and-stretch bounce.</p></div>
+        </div>
+        <div class="scene">
+          <div class="frame" data-frame="5:d"></div>
+          <div class="side"><h3>5. Server</h3><div class="frame m" data-frame="5:m"></div><p class="note">A sorting machine on a belt. The scanner light sweeps, the screen fills with scramble, and a tick stamps down.</p></div>
+        </div>
+        <div class="scene">
+          <div class="frame" data-frame="8:d"></div>
+          <div class="side"><h3>8. Unlock</h3><div class="frame m" data-frame="8:m"></div><p class="note">The capsule pops open and the slip springs out.</p></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="sr">
+        <h2 id="sr">Strengths and risks</h2>
+        <div class="cols">
+          <div>
+            <h3>Why it works</h3>
+            <ul>
+              <li>Highest energy, most shareable: a toy capsule is instantly readable at thumbnail size.</li>
+              <li>Snap and click sounds and motion come naturally.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Watch out for</h3>
+            <ul>
+              <li>Gloss on everything competes with the message. The rule "only the message is glossy" is lost.</li>
+              <li>The cool blue-grey set dilutes receipt blue.</li>
+              <li>Reads as playful, which may lower trust in the engineering detail.</li>
+              <li>Environment maps and specular highlights cost the most on mid-range phones.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer>Two Blue Ticks, Phase 0. Independent educational project. Not affiliated with, endorsed by or sponsored by WhatsApp or Meta.</footer>
+    </main>
+    <script src="frames.js"></script>
+    <script>
+      TBT.render({
+        key: "c",
+        style: "gloss",
+        fonts: {
+          display: "'Unbounded', sans-serif",
+          text: "'Figtree', sans-serif",
+          mono: "'Martian Mono', monospace",
+          slip: "'Figtree', sans-serif",
+        },
+        displayWeight: 600,
+        displayTracking: -0.6,
+        slipWeight: 800,
+        headChars: 19,
+        headCharsMobile: 18,
+        monoScale: 0.8,
+        ink: "#1B1F2C",
+        inkSoft: "#525A6E",
+        line: "#CBD0DC",
+        glass: "#FFFFFF",
+        screen: "#FFFFFF",
+        screenHeader: "#EEF1F7",
+        bubbleOther: "#E5E9F1",
+        set1: "#F6F7FB",
+        set2: "#D6DBE6",
+        clay: "#EED6CB",
+        graphite: "#3B4152",
+        amber: "#FFB21F",
+        amberDeep: "#B97800",
+        amberInk: "#2A1B06",
+        violet: "#6236EA",
+        violetInk: "#FFFFFF",
+        blue: "#0B63F0",
+        tickGrey: "#6B7280",
+        bg2: "#EEF1F6",
+        morning: ["#E2E9F5", "#E8ECF4"],
+        afternoon: ["#F7E6D9", "#F2E4DD"],
+        shadowMorning: "#5A6890",
+        shadowAfternoon: "#946050",
+      });
+    </script>
+  </body>
+</html>

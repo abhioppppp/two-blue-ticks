@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two Blue Ticks: Phase 0 concept boards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap"
+    />
+    <link rel="stylesheet" href="board.css" />
+    <style>
+      :root {
+        --page: #f1f2ef;
+        --card: #fbfbf9;
+        --ink: #1d2329;
+        --ink-soft: #525b64;
+        --line: #d3d6d6;
+        --blue: #1662db;
+        --display: "Bricolage Grotesque", sans-serif;
+        --text: "Atkinson Hyperlegible Next", sans-serif;
+        --display-weight: 700;
+        --display-tracking: -0.01em;
+        --display-tracking-big: -0.035em;
+      }
+      .boards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 32px;
+      }
+      .boards a {
+        display: block;
+        text-decoration: none;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px 24px;
+      }
+      .boards a:hover {
+        border-color: var(--ink);
+      }
+      .boards b {
+        font-family: var(--display);
+        font-size: 28px;
+        display: block;
+      }
+      .boards span {
+        color: var(--ink-soft);
+      }
+      @media (max-width: 900px) {
+        .boards {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero" style="grid-template-columns: 1fr">
+        <div>
+          <p class="doc">Phase 0 design documents. Static files, not application code.</p>
+          <h1>Three art directions</h1>
+          <p class="lede">All three share one storyboard and one colour language, so you compare the look, not the layout.</p>
+        </div>
+      </header>
+      <nav class="boards" aria-label="Concept boards">
+        <a href="a-tabletop-model.html"><b>A. Tabletop Model</b><span>White plaster and frosted acrylic. Recommended.</span></a>
+        <a href="b-paper-post.html"><b>B. Paper Post</b><span>Folded card and tracing paper.</span></a>
+        <a href="c-toy-works.html"><b>C. Toy Works</b><span>Soft-touch and glossy plastic toys.</span></a>
+      </nav>
+      <section>
+        <p class="intro">Full-page renders of each board are in <a href="png/">png/</a>. Fonts load from Google Fonts for these documents only; the site will self-host them.</p>
+      </section>
+      <footer>Independent educational project. Not affiliated with, endorsed by or sponsored by WhatsApp or Meta.</footer>
+    </main>
+  </body>
+</html>
