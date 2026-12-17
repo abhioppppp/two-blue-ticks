@@ -44,8 +44,9 @@ export const LEG1: readonly Vec3[] = [
   [0.6, 3.4, -0.6],
   [9, 7.9, -3],
   [11.2, 2.4, -2.3],
-  [12.4, 0.55, -2],
-  [15.8, 0.55, -0.6],
+  // Inside the conduit: high enough for the outer shell to clear its floor and walls.
+  [12.4, 0.8, -1.75],
+  [15.8, 0.8, -0.66],
   ANCHORS.hallDoor,
 ];
 

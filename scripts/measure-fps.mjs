@@ -1,4 +1,4 @@
-// Frame-rate measurement through Lock (j 3→4) and Server (j 5→6) on a running production build, in Chrome on the
+// Frame-rate measurement through Lock (j 3→4), Server (j 5→6) and the whole journey on a running production build, in Chrome on the
 // machine's real GPU (headless Chrome uses it; the script prints the renderer string to prove it).
 //   npm run build && npm run start -- -p 3210
 //   node scripts/measure-fps.mjs http://localhost:3210 desktop     (1440×900, DPR 1)
@@ -96,6 +96,8 @@ await sweep(2.9, 6.0, 3);
 out.lock = await sweep(3.0, 4.0, 8);
 out.server = await sweep(5.0, 6.0, 8);
 out.lockAgain = await sweep(3.0, 4.0, 8);
+// The whole journey after Send, scene 1 to the overview, at one scene every 3 s.
+out.journey = await sweep(1.0, 10.95, 30);
 out.stats = [await statsAt(3.35), await statsAt(3.62), await statsAt(5.15), await statsAt(5.42)];
 console.log(JSON.stringify(out, null, 2));
 await browser.close();

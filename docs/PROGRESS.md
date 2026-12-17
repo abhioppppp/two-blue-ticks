@@ -16,7 +16,7 @@ Built:
 
 Still to come (Phase 2 onward): modelled phone, capsule, tower and server; quality tiers; the no-WebGL version; the full reduced-motion version; sound and settings controls.
 
-## Phase 2: models, Lock and Server (at its gate)
+## Phase 2: models, Lock and Server (done, approved)
 
 - Flashback as an inset memory card (D-39, D-40) with the modelled phone; the camera stays on your phone.
 - LinkedIn in the footer; the "Illustration" note only on the scanner card.
@@ -35,6 +35,30 @@ Windows 10, Chrome 159, production build, High settings (tiers come in Phase 5):
 
 Draw calls 80–111, triangles 99–125 k (budget on High: 120 and 400 k). Not measured on a real phone. Raw results:
 `docs/review/phase2/fps-*.json`. Review images: `docs/review/phase2/`.
+
+## Phase 3: all scenes to that quality (at its gate)
+
+- Scene 1: key pairs (D-58) in the memory card, install bar as a 3D strip (D-66).
+- Scene 2: shared-secret pieces and outline (D-59), "Server: public keys only" label (D-60).
+- Scene 4: tower, router and fibre conduit (D-61).
+- Scenes 6–7: blank notification card, larger receipts, the ring facing its travel (D-63).
+- Scene 8: the friend's secret fills from their drawer and the capsule header; the key comes out of it; the halves fall away (D-59, D-65).
+- Scene 9: your words in your friend's chat, from the real decryption only (D-64).
+- Scene 0 and all close-ups: the route line fades out (D-62). Overview labels re-anchored so none overlap at 390 px.
+
+Continuity, checked 17 December 2026: frames every 0.02 across all ten scene boundaries, 3D only, 960 × 600. No boundary
+step exceeds three times the median step (largest: the fast camera move from the scene 2 wide shot back to your phone,
+2.96–3.00). Scrolling back gives the same frames as scrolling forward (largest mean difference 0.16 of 255).
+
+Frame rate, same laptop as Phase 2 (Intel UHD 620), production build, High settings:
+
+| | Lock | Server | Whole journey (scene 1 to overview, 30 s) |
+|---|---|---|---|
+| Desktop 1440 × 900, DPR 1 | 59 fps | 60 fps | 59 fps, p95 16.8 ms, 3 frames over 33 ms |
+| Mobile proxy 390 × 844, DPR 2, CPU 4× | 46 fps | 49 fps | 43 fps, p95 33 ms |
+
+Draw calls 81–114 (budget on High 120), triangles 113–153 k (budget 400 k). Not measured on a real phone. Raw results
+and review images: `docs/review/phase3/`.
 
 ## How to check
 
