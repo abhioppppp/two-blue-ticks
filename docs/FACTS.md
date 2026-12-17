@@ -15,7 +15,8 @@ Every technical claim the site makes, with its source and a status. In Phase 1 t
 | WP | WhatsApp Encryption Overview, technical white paper, version 10, 30 October 2026. https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf (redirects to a Meta CDN copy) |
 | TICKS | Help Center, "How to check read receipts". https://faq.whatsapp.com/665923838265756 |
 | PRIVSET | Help Center, "How to change your privacy settings". https://faq.whatsapp.com/3307102709559968 |
-| PRIV | WhatsApp Privacy Policy, "Your Messages". https://www.whatsapp.com/legal/privacy-policy (the page read showed "Effective January 4, 2021"; re-check in Phase 1 that this is the current version for India and the EU) |
+| PRIV | WhatsApp Privacy Policy, "Your Messages". https://www.whatsapp.com/legal/privacy-policy (outside the European Region and the UK; "Effective January 4, 2021" and still the version in force) |
+| PRIV-EEA | WhatsApp Privacy Policy for the European Region, "Effective December 2, 2026". https://www.whatsapp.com/legal/privacy-policy-eea. Confirmed 17 December 2026: "If a message cannot be delivered, we keep it in encrypted form on our servers for up to 30 days while we try to deliver it." and "We cannot see the contents of undelivered messages stored on our servers as they are encrypted." |
 | LE | Help Center, "Information for Law Enforcement Authorities". https://faq.whatsapp.com/444002211197967 |
 | X3DH | Signal, "The X3DH Key Agreement Protocol". https://signal.org/docs/specifications/x3dh/ |
 | DR | Signal, "The Double Ratchet Algorithm". https://signal.org/docs/specifications/doubleratchet/ |
@@ -96,9 +97,9 @@ Every technical claim the site makes, with its source and a status. In Phase 1 t
 
 | ID | Claim | Status | Source |
 |---|---|---|---|
-| `offline.store` | If your friend's phone is offline, the message waits on the server, still encrypted, for up to 30 days, then is deleted. | documented | PRIV; LE |
+| `offline.store` | If your friend's phone is offline, the message waits on the server, still encrypted, for up to 30 days, then is deleted. | documented | PRIV-EEA (current, 2 December 2026); PRIV; LE |
 | `offline.push` | Phones are usually woken by the platform's push service (Google's on Android, Apple's on iPhone) so the app can fetch waiting messages. | general-knowledge | FCM; APNS. WhatsApp's own use is not documented; copy says "a notification nudges their phone". |
-| `delivered.delete` | Once delivered, the message is deleted from the server. | documented | PRIV: "Once your messages are delivered, they are deleted from our servers."; LE |
+| `delivered.delete` | Once delivered, the message is deleted from the server. | documented | PRIV-EEA and PRIV: "Once your messages are delivered, they are deleted from our servers."; LE |
 | `delivered.ack` | The receiving phone sends an acknowledgement; until one arrives, the sender's side retries. Message IDs let a phone ignore duplicates. | general-knowledge | Standard reliable-delivery design. WhatsApp's protocol for this is not documented. Panel labels it "how messaging systems typically work". |
 | `unlock.verify` | The receiving phone checks the HMAC before decrypting; a tampered message is rejected. | simplified | WP documents verify-then-decrypt for attachments ("verify the MAC, and decrypt") and HMAC-SHA256 authentication for messages. |
 | `unlock.discard` | Used message keys are thrown away, which is what protects earlier messages. | documented | WP, "Exchanging Messages" |

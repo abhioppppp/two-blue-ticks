@@ -1,0 +1,50 @@
+"use client";
+
+import { Canvas } from "@react-three/fiber";
+import { NeutralToneMapping, PCFShadowMap } from "three";
+import { useEnvStore } from "@/stores/env";
+import { CameraRig } from "./camera/CameraRig";
+import { TickerBridge } from "./engine/TickerBridge";
+import { renderGate } from "./engine/renderGate";
+import { Daylight } from "./environment/Daylight";
+import { Screens } from "./objects/Screens";
+import { StaticSet } from "./objects/StaticSet";
+import { KeysAndSecret } from "./scenes/KeysAndSecret";
+import { Labels } from "./scenes/Labels";
+import { Message } from "./scenes/Message";
+import { ServerActs } from "./scenes/ServerActs";
+
+/**
+ * The one persistent canvas. R3F's own loop is off (`frameloop="never"`): TickerBridge steps it from GSAP's ticker
+ * through the render gate. Phase 1: grey-box stand-ins, final camera and timing.
+ */
+export default function Experience() {
+  return (
+    <Canvas
+      frameloop="never"
+      shadows={{ type: PCFShadowMap }}
+      dpr={[1, 1.75]}
+      gl={{ antialias: true, powerPreference: "high-performance", toneMapping: NeutralToneMapping, toneMappingExposure: 1.08 }}
+      camera={{ fov: 38, near: 0.1, far: 240, position: [5.6, 11, 10.6] }}
+      onCreated={({ gl }) => {
+        // The picture is decorative: each scene's section describes it in words. Labels drawn over it stay readable.
+        gl.domElement.setAttribute("aria-hidden", "true");
+        gl.domElement.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          renderGate.block("context-lost");
+          useEnvStore.setState({ engine: "lost", engineNote: "The 3D view stopped." });
+        });
+      }}
+    >
+      <TickerBridge />
+      <CameraRig />
+      <Daylight />
+      <StaticSet />
+      <Screens />
+      <KeysAndSecret />
+      <Message />
+      <ServerActs />
+      <Labels />
+    </Canvas>
+  );
+}

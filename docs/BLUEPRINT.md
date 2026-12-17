@@ -220,3 +220,27 @@ End-to-end (Playwright): slow scroll, fast scroll, route-map jumps, reverse, ref
 | The privacy policy page read may be an older version | Re-checked in Phase 1 before the 30-day copy ships |
 | GSAP's licence is free but not open source | Fine for this project; noted in `CREDITS.md` |
 | Time | Experiments are cut first; scenes 3, 5 and 8 never lose clarity |
+
+## 13. 3D asset plan (added at the Phase 0 gate)
+
+**Decision: every object is built in code; no third-party models.** Reasons: the "only the message is glossy and coloured" rule needs exact control of every material; procedural geometry downloads nothing (it ships as roughly 25 KB of gzipped code instead of model files); there is no licence risk; and repeated parts can be instanced. If a procedural object fails the quality bar in Phase 2 or 3, the fallback is to model it ourselves in Blender (original work, exported as glTF with meshopt, at most 150 KB per object), not to buy or download one. Any third-party model would need your approval first and a `CREDITS.md` entry.
+
+Phase 1 uses plain stand-ins (boxes, cylinders, spheres) with the **same sizes, anchor points and names** as the final objects, so Phases 2 and 3 swap meshes without touching camera moves or timing.
+
+| Object | Built from | Detail that keeps it from looking like a basic primitive | Triangles (High) | Download |
+|---|---|---|---|---|
+| Your phone, your friend's phone | `ExtrudeGeometry` of a rounded-rectangle shape with a 6-segment bevel | Continuous rounded edges; inset screen glass (frosted acrylic, fades for the cutaway); camera bump with lens rings; side buttons; interior parts (battery, board, the key drawer) seen through the cutaway; screen is a canvas texture of the original chat interface, redrawn only when the state changes. Friend's phone in pale clay | 8–10 k each | 0 (code) |
+| Message capsule | Two `LatheGeometry` halves from a drawn profile (barrel body, hemispherical caps, a lip at the seam), 64 segments | Heavy latch band (torus) with eight instanced bolt heads, an extruded lock emblem, clearcoat lacquer (the only clearcoat in the scene) | ≈ 8 k | 0 |
+| Message slip | Thin extruded rounded rectangle with a slight curl bent into the vertices | Canvas texture of the visitor's own text (browser text shaping, so Hindi, Tamil and emoji work); a second texture for the ciphertext | ≈ 1 k | 0 |
+| Outer tunnel shell (scene 4) | Larger lathed capsule | Frosted acrylic with two seam rings that open at the server door | ≈ 4 k | 0 |
+| Keys (scene 1), message key (scene 3) | `ExtrudeGeometry` of a drawn key outline (bow with hole, shaft, teeth), bevelled | Public and private halves split along a zig-zag so they visibly click apart; one-time pre-keys instanced | ≈ 1.5 k each | 0 |
+| Shared-secret shape (scenes 2, 8) | Four extruded puzzle pieces forming a rounded hexagon | One piece per Diffie-Hellman result; the friend's copy starts as an outline and fills in at scene 8 | ≈ 2 k | 0 |
+| Cell tower | Tapered square lattice of one instanced beam geometry | Cross-bracing, three antenna panels, a small dish, a plinth; the lattice is one draw call | ≈ 6 k | 0 |
+| Wi-Fi router (the "or Wi-Fi" branch) | Rounded box, two antennas | Status light in plaster white, never a meaning colour | ≈ 1 k | 0 |
+| Fibre conduit | A U-shaped profile extruded along a curve (open-topped, so daylight gets in) | Three thin fibre strands inside | ≈ 5 k | 0 |
+| Data hall | Floor slab, frosted walls with frame mullions, no roof | Racks are one geometry with a cut-out vent grille, instanced 24 times; conveyor with instanced rollers; an extruded scanner arch; a shelf for waiting messages. Labelled "Illustration" on screen | ≈ 40 k | 0 |
+| Table, backdrop, light | Large plane in grey card; a curved backdrop with a tinted sky gradient | Window-shaped key light, soft shadows, colour shifting from morning to afternoon | < 1 k | 0 |
+| Receipts | Torus (delivery, hollow ring) and sphere (read, filled pulse) | Blue only, always travelling back toward your phone | < 1 k | 0 |
+| Labels, readouts, delivery tag | HTML anchored to 3D positions | Never baked into the canvas | 0 | 0 |
+
+**Total**: about 110 k triangles on High, within the 400 k budget. **Textures** are all generated at runtime: two phone screens at 1024 × 2048 (512 × 1024 on Low) and the slip at 1024 × 256, about 18 MB of GPU memory on High and 5 MB on Low.
