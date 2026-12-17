@@ -7,6 +7,7 @@ import { EndFooter } from "@/components/ui/EndFooter";
 import { ExperimentDriver } from "@/components/ui/ExperimentDriver";
 import { JOURNEY_END_ID, JourneyScroll } from "@/components/ui/JourneyScroll";
 import { MotionSync } from "@/components/ui/MotionSync";
+import { RecordMode } from "@/components/ui/RecordMode";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { SoundSync } from "@/components/ui/SoundSync";
 import { SCENES } from "@/config/journey";
@@ -20,18 +21,29 @@ import { headingId } from "@/lib/animation/scroll";
  * plain description of the 3D view are in the section for screen readers. The visible interface is fixed over the
  * canvas and reads the same state.
  */
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ record?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const record = params.record === "1";
   return (
     <>
       <CanvasHost />
       <MotionSync />
       <SmoothScroll />
       <JourneyScroll />
+      {record ? <RecordMode /> : null}
       <ExperimentDriver />
       <SoundSync />
-      <Chrome />
-      <Captions />
-      <DeeperPanel />
+      {record ? null : (
+        <>
+          <Chrome />
+          <Captions />
+          <DeeperPanel />
+        </>
+      )}
       <main className="pointer-events-none relative z-[1]">
         <h1 className="sr-only">
           {SITE.name}: what happens to a message between pressing Send and seeing two blue ticks. {DISCLAIMER}

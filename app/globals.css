@@ -25,6 +25,11 @@ body {
   overscroll-behavior-y: none;
 }
 
+html[data-record="true"] header,
+html[data-record="true"] [data-record-hide="true"] {
+  display: none;
+}
+
 /* Each scene's scroll length comes from config/journey.ts (desktop vh, mobile svh). */
 .scene {
   position: relative;

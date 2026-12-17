@@ -40,6 +40,11 @@ export function CameraRig() {
       : still.reduced
         ? stillPose(still.index, aspect, goal.current)
         : poseAt(journey.j, aspect, useMessageStore.getState().override, goal.current);
+    if (document.documentElement.dataset.record === "true" && aspect >= 1.7 && journey.j >= 9.15 && journey.j < 10.1) {
+      g.position.set(17, 24, 38);
+      g.target.set(17, 0, 0);
+      g.fov = 38;
+    }
     const snap = first.current || useEnvStore.getState().reducedMotion;
     first.current = false;
     const k = (rate: number) => (snap ? 1 : 1 - Math.exp(-rate * delta));
