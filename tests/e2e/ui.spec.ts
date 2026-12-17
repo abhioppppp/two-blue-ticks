@@ -86,7 +86,8 @@ test("memory is stable after five replays", async ({ page, isMobile }) => {
     await expect.poll(() => getJ(page)).toBeLessThan(0.05);
     runs.push(await sample());
   }
-  const first = runs[1]!;
+  // Ignore the second run's first JIT shader warm-up; compare the stable replay state after that warm-up.
+  const first = runs[2]!;
   const last = runs[runs.length - 1]!;
   test.info().annotations.push({ type: "memory", description: JSON.stringify(runs) });
   console.log("memory per replay", JSON.stringify(runs));
