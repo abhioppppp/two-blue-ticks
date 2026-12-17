@@ -11,3 +11,5 @@ test-results/
 .dist/
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
