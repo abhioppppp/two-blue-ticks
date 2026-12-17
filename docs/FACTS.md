@@ -89,7 +89,7 @@ Every technical claim the site makes, with its source and a status. In Phase 1 t
 | `transport.noise` | Between the app and the server, everything also travels inside a second encrypted channel: Noise Pipes with Curve25519, AES-GCM and SHA-256. | documented | WP, "Transport Security"; NOISE |
 | `transport.metadata` | That channel hides metadata from unauthorised network observers. The server itself opens it, so the server sees the outer delivery details but not the end-to-end encrypted contents. | simplified | WP, "Transport Security" lists the properties; the second sentence is our explanation of two layers. |
 | `network.path` | On the way: Wi-Fi or mobile signal, then fibre, to a data centre. | general-knowledge | Illustrative path. No WhatsApp topology is claimed. |
-| `server.design` | WhatsApp's internal server design is not public; the data hall on screen is an illustration. | general-knowledge | The white paper covers encryption, not server architecture. Shown on screen in scene 5. |
+| `server.design` | WhatsApp's internal server design is not public, so the data hall and the file store shown are illustrations. | general-knowledge | The white paper covers encryption, not server architecture. Shown in scene 5 and in the photo experiment. |
 | `server.cantRead` | Nobody in between, not WhatsApp and not Meta, can read the contents. | documented | WP, "Defining End-to-End Encryption" |
 | `server.label` | The server knows which account and device a message is for, because it has to deliver it. | simplified | WP stores keys against "the user's identifier combined with a device specific identifier", and the sender names destination devices. We do not list any other metadata fields. |
 
@@ -108,11 +108,12 @@ Every technical claim the site makes, with its source and a status. In Phase 1 t
 
 | ID | Claim | Status | Source |
 |---|---|---|---|
-| `exp.network` | Cut the connection and the message stays on the clock until it can be sent; the app retries. | general-knowledge | TICKS documents the clock and connectivity; retry behaviour is general. |
-| `exp.media` | A photo is encrypted with its own random AES-256 and HMAC keys and uploaded to a blob store; the message carries the keys, a SHA-256 hash and a pointer. | documented | WP, "Transmitting Media and Other Attachments" |
-| `exp.group` | In a group, your phone first sends each member's device a "Sender Key" over the pairwise sessions. After that each message is encrypted once and the server fans that single copy out. | documented | WP, "Group Messages" |
-| `exp.group.leave` | When someone leaves, everyone throws away their Sender Key and starts again. | documented | WP |
-| `exp.devices` | A linked laptop has its own keys and gets its own copy. So do your own other devices. | documented | WP, "client-fanout", "Companion Device Registration" |
+| `exp.network` | Without a connection the message shows a clock; the app keeps it and sends it again once it can. | general-knowledge | TICKS documents the clock and its link to connectivity; retrying is general practice. The retry count on screen is illustrative. |
+| `exp.media` | A photo is encrypted with its own new random keys (AES-256 in CBC mode, with HMAC-SHA256) and uploaded to a blob store; the message carries the keys, a SHA-256 hash of the encrypted file and a pointer to it. | documented | WP, "Transmitting Media and Other Attachments" |
+| `exp.media.open` | Your friend's phone decrypts the message, downloads the encrypted file, checks its SHA-256 hash and its MAC, and only then decrypts it. | documented | WP, "Transmitting Media and Other Attachments" |
+| `exp.group` | In a group, your phone first sends each member's device a Sender Key over the one-to-one sessions; after that each message is encrypted once and the server fans that one copy out. | documented | WP, "Group Messages" |
+| `exp.group.leave` | When someone leaves the group, every member clears their Sender Key and starts again. | documented | WP, "Group Messages" |
+| `exp.devices` | A linked laptop has its own keys and gets its own copy, and so do your own other devices. | documented | WP, "client-fanout", "Companion Device Registration" |
 
 ## The encryption demo on this site
 

@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
-import { CAMERA_KEYS, MOBILE_FRAMING, type CameraKey } from "@/config/camera";
+import type { ExperimentId } from "@/config/experiments";
+import { CAMERA_KEYS, EXPERIMENT_SHOTS, MOBILE_FRAMING, type CameraKey } from "@/config/camera";
 import type { OnlineOverride } from "@/lib/state/machine";
 import { smooth } from "@/lib/state/machine";
 import { messagePosition } from "@/lib/world/path";
@@ -59,5 +60,15 @@ export function poseAt(
     out.target.lerpVectors(a.target, b.target, t);
     out.fov = a.fov + (b.fov - a.fov) * t;
   }
+  return out;
+}
+
+/** The camera pose for a running experiment (config/camera.ts EXPERIMENT_SHOTS). Pure apart from `out`. */
+export function experimentPose(id: ExperimentId, aspect: number, out: Pose = { position: new Vector3(), target: new Vector3(), fov: 40 }): Pose {
+  const s = EXPERIMENT_SHOTS[id];
+  const shot = aspect < MOBILE_FRAMING.aspectBelow ? s.mobile : s;
+  out.position.set(...shot.pos);
+  out.target.set(...shot.target);
+  out.fov = shot.fov;
   return out;
 }

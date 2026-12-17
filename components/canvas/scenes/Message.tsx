@@ -8,8 +8,9 @@ import { meaning } from "@/config/tokens";
 import { ANCHORS } from "@/config/world";
 import { effectiveMessage } from "@/lib/crypto/demo";
 import { canvasFonts } from "@/lib/fonts";
+import { experiment } from "@/lib/experiments/runtime";
 import { journey } from "@/lib/journey/runtime";
-import { ramp, smooth } from "@/lib/state/machine";
+import { ramp, smooth, type OnlineOverride } from "@/lib/state/machine";
 import { createSlipGeometry, SLIP_SIZE } from "@/lib/three/slipGeometry";
 import { drawSlip, layoutSlip, type SlipLayout } from "@/lib/three/slipText";
 import { messagePosition } from "@/lib/world/path";
@@ -78,6 +79,9 @@ function cornerMask(): CanvasTexture {
 const keyTip = new Vector3();
 const scrollCenter = new Vector3();
 
+/** Seconds the capsule takes to glide to its new place when the online switch changes (no jumps). */
+const SWITCH_GLIDE = 0.7;
+
 /**
  * The message: an amber slip (readable) that becomes ciphertext under the message key, rolls up and is sealed into
  * the violet capsule (encrypted) in scene 3, then comes out again in scene 8; the key, the delivery label and the
@@ -116,6 +120,7 @@ export function Message() {
     };
   }, [tex]);
   const drawn = useRef({ text: "", cipher: "", k: -1, layout: null as SlipLayout | null });
+  const glide = useRef({ override: undefined as OnlineOverride | undefined, from: new Vector3(), last: new Vector3(), start: -1 });
 
   useEffect(() => {
     void document.fonts?.ready.then(() => {
@@ -133,10 +138,25 @@ export function Message() {
     };
   }, [tex, mats, sheet, shellGlass]);
 
-  useFrame(() => {
+  useFrame(({ clock }) => {
     const j = journey.j;
     const m = useMessageStore.getState();
     messagePosition(j, m.override, pos);
+    // The online switch can change where the capsule should be: glide there from where it was.
+    const g = glide.current;
+    if (g.override !== m.override) {
+      if (g.override !== undefined) {
+        g.from.copy(g.last);
+        g.start = clock.elapsedTime;
+      }
+      g.override = m.override;
+    }
+    if (g.start >= 0) {
+      const t = (clock.elapsedTime - g.start) / SWITCH_GLIDE;
+      if (t >= 1) g.start = -1;
+      else pos.lerpVectors(g.from, pos, smooth(t));
+    }
+    g.last.copy(pos);
 
     // Slip texture: redraw only when the text or the number of scrambled characters changes. The scramble follows
     // the key's sweep, left to right.
@@ -162,7 +182,8 @@ export function Message() {
     const o = openness(j);
     const roll = slipRoll(j);
     sheet.set(roll, scrollCenter);
-    const slipVisible = !(j >= M.seal - 0.02 && j < M.openStart);
+    // During an experiment its own pieces are the subject; the journey's slip (resting on your friend's phone) steps aside.
+    const slipVisible = !(j >= M.seal - 0.02 && j < M.openStart) && experiment.id === null;
     const s = slip.current;
     if (s) {
       s.visible = slipVisible;

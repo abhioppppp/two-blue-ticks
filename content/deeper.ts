@@ -1,23 +1,33 @@
+import type { ExperimentId } from "@/config/experiments";
 import type { SceneId } from "@/config/journey";
 import type { FactId } from "./facts";
 
 /**
- * "Go deeper" panels: the engineering detail behind each scene. Every paragraph cites the facts it states, and the
- * panel lists their sources. Phase 4 extends these; each one here is complete and accurate as written.
+ * "Go deeper" panels: the engineering detail behind each scene and each experiment. Every paragraph cites the facts it
+ * states; the panel marks each paragraph's status (documented, simplified or general practice) and lists the sources.
  */
 export interface DeeperParagraph {
   text: string;
   facts: readonly FactId[];
 }
 
+/** A small diagram drawn in HTML (components/ui/Diagrams.tsx). */
+export type DiagramId = "flow" | "messageKey" | "layers";
+
 export interface Deeper {
   title: string;
   paragraphs: readonly DeeperParagraph[];
+  /** Shown after the first paragraph. */
+  diagram?: DiagramId;
 }
+
+/** A panel is opened for a scene or an experiment. */
+export type DeeperId = SceneId | ExperimentId;
 
 export const DEEPER: Record<SceneId, Deeper> = {
   type: {
     title: "What happens after you press Send",
+    diagram: "flow",
     paragraphs: [
       {
         text: "Your phone encrypts the message for your friend's phone before it leaves, sends it to WhatsApp's server inside a second encrypted channel, and the server passes it on. Your friend's phone is the only place it is decrypted.",
@@ -70,6 +80,7 @@ export const DEEPER: Record<SceneId, Deeper> = {
   },
   lock: {
     title: "A fresh key for every message",
+    diagram: "messageKey",
     paragraphs: [
       {
         text: "Each message gets its own 80-byte message key: 32 bytes for AES-256, 32 for HMAC-SHA256 and 16 for the IV. The message is encrypted with AES-256 in CBC mode and authenticated with HMAC-SHA256.",
@@ -91,6 +102,7 @@ export const DEEPER: Record<SceneId, Deeper> = {
   },
   travel: {
     title: "Two layers of encryption",
+    diagram: "layers",
     paragraphs: [
       {
         text: "Between the app and WhatsApp's server everything travels inside a second encrypted channel built with the Noise Protocol Framework: Noise Pipes with Curve25519, AES-GCM and SHA-256.",

@@ -9,6 +9,9 @@ export const WHO_TEXT: Record<Who, string> = {
   both: "You and your friend",
 };
 
+/** The group experiment's last state. */
+export const WHO_GROUP = "You and the group";
+
 export const TICK_TEXT: Record<Ticks, string> = {
   none: "Not sent yet",
   clock: "Sending",
@@ -22,13 +25,14 @@ export const UI = {
   goDeeper: "Go deeper",
   close: "Close",
   sources: "Sources",
-  simplified: "Simplified here",
+  simplified: "Notes on accuracy",
   composerLabel: "Your message",
   send: "Send",
   sentNote: "Sent. Scroll to follow it.",
-  onlineLabel: "Your friend is online now",
+  onlineLabel: "Your friend is online",
   onlineOff: "Offline: the capsule waits on the server's shelf until their phone wakes up.",
   onlineOn: "Online: the capsule goes straight on to their phone.",
+  onlineWoke: "Their phone woke up, so the capsule goes on to it.",
   sealWaiting: "Your friend's phone will check the seal first.",
   sealChecking: "Checking the seal…",
   sealOk: "Seal checked: nothing was changed. Decrypted in this tab:",
@@ -57,4 +61,44 @@ export const SCREEN_TEXT = {
 /** Labels in the 3D view that are not place names. `keyStore` relies on facts keys.upload and keys.private. */
 export const SCENE_LABELS = {
   keyStore: "Server: public keys only",
+} as const;
+
+/** Words in the Go deeper diagrams (components/ui/Diagrams.tsx). */
+export const DIAGRAMS = {
+  flow: {
+    you: "Your phone",
+    server: "Server",
+    friend: "Your friend's phone",
+    words: "Your words",
+    locked: "Locked",
+    stillLocked: "Still locked",
+    serverNote: "It reads only the delivery label.",
+    receipts: "Receipts travel back to your phone",
+    ticks: { sent: "Sent", delivered: "Delivered", read: "Read" },
+    caption: "Locked on your phone, carried locked, opened only on your friend's phone.",
+  },
+  messageKey: {
+    title: "One message key: 80 bytes",
+    parts: [
+      { name: "AES-256 key", bytes: 32 },
+      { name: "HMAC-SHA256 key", bytes: 32 },
+      { name: "IV", bytes: 16 },
+    ],
+    caption: "Made for one message, then thrown away.",
+  },
+  layers: {
+    outer: "Outer layer: the Noise channel",
+    outerNote: "Between your phone and the server. The server opens it.",
+    inner: "Inner layer: the end-to-end lock",
+    innerNote: "Only your friend's phone can open it.",
+    caption: "Two locks, one inside the other. The server only ever opens the outer one.",
+  },
+} as const;
+
+/** The status mark under each Go deeper paragraph. */
+export const CLAIM_STATUS = {
+  documented: "Documented by WhatsApp",
+  simplified: "Simplified",
+  general: "General practice, not documented by WhatsApp",
+  site: "About this site's own code",
 } as const;

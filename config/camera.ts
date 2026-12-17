@@ -1,3 +1,4 @@
+import type { ExperimentId } from "./experiments";
 import type { Vec3 } from "./world";
 
 /**
@@ -118,3 +119,39 @@ export const MOBILE_FRAMING = { aspectBelow: 0.8, distance: 1.32, fovAdd: 8 } as
 export const VIEW_SHIFT = { desktopX: 0.11, mobileY: 0.13 } as const;
 
 export const CAMERA_DAMPING = { position: 6, target: 7, fov: 6, settle: 0.002 } as const;
+
+/**
+ * "Try to break it": each experiment has its own shot of the miniature, closer than the overview where it can be.
+ * The camera flies there from wherever it is, with the same damping as the journey. The portrait shots were found by
+ * searching for the largest picture that keeps every stop and label in the free area (tests/unit/framing.test.ts).
+ */
+export const EXPERIMENT_SHOTS: Record<ExperimentId, StaticShot & { mobile: StaticShot }> = {
+  // Your phone, the break before the tower, and the hall door: the first leg only.
+  network: {
+    fov: 40,
+    pos: [10.5, 19, 27.5],
+    target: [10.5, 0.6, -1.0],
+    mobile: { fov: 54, pos: [-16.5, 20, 13.3], target: [11.5, 0, -2.7] },
+  },
+  // Your phone, the file store in front of the hall, your friend's phone.
+  photo: {
+    fov: 40,
+    pos: [17.5, 29.5, 42.5],
+    target: [17.5, 0, 1.2],
+    mobile: { fov: 58, pos: [-17.7, 20, 9.7], target: [16.3, 0, 1.7] },
+  },
+  // Your phone, the hall and the three members behind your friend's phone.
+  group: {
+    fov: 40,
+    pos: [18.5, 31, 42.5],
+    target: [18.5, 0, -2.8],
+    mobile: { fov: 50, pos: [-25.5, 46, 23], target: [20.5, 0, -1] },
+  },
+  // Both phones with a laptop behind each. Portrait: high, so the laptops behind the phones stay apart.
+  laptop: {
+    fov: 40,
+    pos: [17, 32, 44.5],
+    target: [17, 0, -2.6],
+    mobile: { fov: 58, pos: [-28.3, 46, 5.1], target: [17.7, 0, -2.9] },
+  },
+};

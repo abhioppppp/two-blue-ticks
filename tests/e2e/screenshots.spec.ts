@@ -31,3 +31,31 @@ test("every scene", async ({ page }, info) => {
     await page.screenshot({ path: `test-results/shots/${info.project.name}/${String(SCENE_IDS.indexOf(id)).padStart(2, "0")}-${id}.png` });
   }
 });
+
+/** The Go deeper panels with diagrams, and one experiment's panel, for review. */
+test("Go deeper panels", async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await ready(page);
+  for (const [j, name] of [
+    [0.5, "Type"],
+    [3.55, "Lock"],
+    [4.5, "Travel"],
+  ] as const) {
+    await scrollToJ(page, j);
+    await waitSettled(page);
+    await page.getByRole("button", { name: `Go deeper: ${name}` }).filter({ visible: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.waitFor();
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: `test-results/shots/${info.project.name}/deeper-${name.toLowerCase()}.png` });
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+  }
+  await scrollToJ(page, 10.8);
+  await waitSettled(page);
+  await page.getByTestId("exp-network").click();
+  await page.getByRole("button", { name: "Go deeper: Cut the network" }).click();
+  await page.getByRole("dialog").waitFor();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: `test-results/shots/${info.project.name}/deeper-exp-network.png` });
+});

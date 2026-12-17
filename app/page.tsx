@@ -4,6 +4,7 @@ import { Captions } from "@/components/ui/Captions";
 import { Chrome } from "@/components/ui/Chrome";
 import { DeeperPanel } from "@/components/ui/DeeperPanel";
 import { EndFooter } from "@/components/ui/EndFooter";
+import { ExperimentDriver } from "@/components/ui/ExperimentDriver";
 import { JOURNEY_END_ID, JourneyScroll } from "@/components/ui/JourneyScroll";
 import { MotionSync } from "@/components/ui/MotionSync";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
@@ -25,6 +26,7 @@ export default function Page() {
       <MotionSync />
       <SmoothScroll />
       <JourneyScroll />
+      <ExperimentDriver />
       <Chrome />
       <Captions />
       <DeeperPanel />

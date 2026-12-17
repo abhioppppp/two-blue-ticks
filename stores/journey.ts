@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SceneId } from "@/config/journey";
+import type { DeeperId } from "@/content/deeper";
 import { snapshot, type Snapshot } from "@/lib/state/machine";
 
 /**
@@ -8,8 +8,8 @@ import { snapshot, type Snapshot } from "@/lib/state/machine";
  */
 export interface JourneyStore {
   snap: Snapshot;
-  /** The open Go deeper panel, which pauses the journey. */
-  deeper: SceneId | null;
+  /** The open Go deeper panel (a scene's or an experiment's), which pauses the journey. */
+  deeper: DeeperId | null;
 }
 
 export const useJourneyStore = create<JourneyStore>()(() => ({ snap: snapshot(0, null), deeper: null }));

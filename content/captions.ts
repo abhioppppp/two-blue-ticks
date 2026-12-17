@@ -96,9 +96,9 @@ export const CAPTIONS: Record<SceneId, Caption> = {
   journey: {
     name: "Overview",
     headline: "All of that, every time you press Send.",
-    sentence: "Choose any stop to watch that part again.",
+    sentence: "Tap any stop on the model to watch it again. Then try to break it.",
     describe:
-      "The whole route as a miniature in afternoon light: your phone, the cell tower, the fibre, the data hall and your friend's phone, each labelled.",
+      "The whole route as a miniature in afternoon light: your phone, the cell tower, the fibre, the data hall and your friend's phone, each labelled. Four experiments follow: cut the network, send a photo, send to a group, add a laptop.",
     facts: [],
   },
 };

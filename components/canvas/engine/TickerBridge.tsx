@@ -4,7 +4,9 @@ import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import { gsap } from "@/lib/animation/gsap";
 import { cameraRig } from "@/lib/camera/rig";
+import { experiment } from "@/lib/experiments/runtime";
 import { journey } from "@/lib/journey/runtime";
+import { useExperimentStore } from "@/stores/experiment";
 import { useEnvStore } from "@/stores/env";
 import { useJourneyStore } from "@/stores/journey";
 import { precompile } from "@/lib/three/precompile";
@@ -36,6 +38,8 @@ declare global {
       memory: () => { geometries: number; textures: number; programs: number };
       /** The last frame's draw calls and triangles (budgets, docs/BLUEPRINT.md §10). */
       render: () => { calls: number; triangles: number };
+      /** The running experiment, if any: its id, clock and what the interface shows. */
+      experiment: () => { id: string | null; t: number; step: number; ticks: string; who: string; phase: string | null; retries: number };
     };
   }
 }
@@ -58,10 +62,17 @@ export function TickerBridge() {
       if (s.deeper) renderGate.block("paused");
       else renderGate.unblock("paused");
     });
-    const unsubMessage = useMessageStore.subscribe(() => {
-      // The online switch can move the camera's goal; a new ciphertext changes textures.
+    const unsubMessage = useMessageStore.subscribe((s, prev) => {
+      // The online switch can move the camera's goal and the capsule glides; a new ciphertext changes textures.
       cameraRig.settled = false;
-      renderGate.requestFrame(3);
+      if (s.override !== prev.override) wakeEngine();
+      else renderGate.requestFrame(3);
+    });
+
+    // Starting, stopping or changing an experiment moves the camera; while one plays, things move without input.
+    const unsubExperiment = useExperimentStore.subscribe((s, prev) => {
+      if (s.active !== prev.active) cameraRig.settled = false;
+      wakeEngine();
     });
 
     let lastTick: number | null = null;
@@ -76,6 +87,7 @@ export function TickerBridge() {
         lastJ = journey.j;
         cameraRig.settled = false;
       }
+      if (experiment.id && experiment.playing) renderGate.requestFrame(1);
       if (!renderGate.shouldRender(time * 1000, cameraRig.settled)) return;
       advance(get().clock.elapsedTime + Math.min(dt, MAX_DELTA));
       engineFrames.rendered++;
@@ -104,6 +116,18 @@ export function TickerBridge() {
         const info = get().gl.info;
         return { calls: info.render.calls, triangles: info.render.triangles };
       },
+      experiment: () => {
+        const s = useExperimentStore.getState().status;
+        return {
+          id: experiment.id,
+          t: experiment.t,
+          step: s?.step ?? -1,
+          ticks: s?.ticks ?? "none",
+          who: s?.who ?? "you",
+          phase: s?.net?.phase ?? null,
+          retries: s?.net?.retries ?? 0,
+        };
+      },
     };
 
     wakeEngine();
@@ -114,6 +138,7 @@ export function TickerBridge() {
       document.removeEventListener("visibilitychange", onVisibility);
       unsubPause();
       unsubMessage();
+      unsubExperiment();
     };
   }, [advance, get]);
 

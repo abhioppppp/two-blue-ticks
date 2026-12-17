@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, Vector3 } from "three";
 import { CAMERA_DAMPING, MOBILE_FRAMING, VIEW_SHIFT } from "@/config/camera";
-import { poseAt, type Pose } from "@/lib/camera/pose";
+import { experimentPose, poseAt, type Pose } from "@/lib/camera/pose";
 import { cameraRig } from "@/lib/camera/rig";
+import { experiment } from "@/lib/experiments/runtime";
 import { journey } from "@/lib/journey/runtime";
 import { useEnvStore } from "@/stores/env";
 import { useMessageStore } from "@/stores/message";
@@ -13,7 +14,7 @@ import { useMessageStore } from "@/stores/message";
 /**
  * Moves the camera to the pose for the current progress (config/camera.ts), with frame-rate independent damping so
  * fast scrolling never produces a cut. Reduced motion snaps instead. The picture is shifted away from the interface
- * with a view offset: right of the caption on desktop, above the sheet on mobile.
+ * with a view offset: right of the caption on desktop, above the sheet on mobile. A running experiment has its own shot.
  */
 export function CameraRig() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
@@ -32,7 +33,9 @@ export function CameraRig() {
 
   useFrame((_, delta) => {
     const aspect = size.width / size.height;
-    const g = poseAt(journey.j, aspect, useMessageStore.getState().override, goal.current);
+    const g = experiment.id
+      ? experimentPose(experiment.id, aspect, goal.current)
+      : poseAt(journey.j, aspect, useMessageStore.getState().override, goal.current);
     const snap = first.current || useEnvStore.getState().reducedMotion;
     first.current = false;
     const k = (rate: number) => (snap ? 1 : 1 - Math.exp(-rate * delta));
