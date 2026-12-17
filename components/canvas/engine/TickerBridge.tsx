@@ -7,6 +7,7 @@ import { cameraRig } from "@/lib/camera/rig";
 import { journey } from "@/lib/journey/runtime";
 import { useEnvStore } from "@/stores/env";
 import { useJourneyStore } from "@/stores/journey";
+import { precompile } from "@/lib/three/precompile";
 import { useMessageStore } from "@/stores/message";
 import { objectState } from "../objectState";
 import { renderGate } from "./renderGate";
@@ -33,6 +34,8 @@ declare global {
       settled: () => boolean;
       frames: () => typeof engineFrames;
       memory: () => { geometries: number; textures: number; programs: number };
+      /** The last frame's draw calls and triangles (budgets, docs/BLUEPRINT.md §10). */
+      render: () => { calls: number; triangles: number };
     };
   }
 }
@@ -79,6 +82,9 @@ export function TickerBridge() {
       if (first) {
         first = false;
         useEnvStore.setState({ engine: "ready", engineNote: null });
+        // Everything is mounted and lit now (environment included), so the shaders compiled are the ones used.
+        const { gl, scene, camera } = get();
+        void precompile(gl, scene, camera).then(() => wakeEngine());
       }
     };
 
@@ -93,6 +99,10 @@ export function TickerBridge() {
       memory: () => {
         const info = get().gl.info;
         return { geometries: info.memory.geometries, textures: info.memory.textures, programs: info.programs?.length ?? 0 };
+      },
+      render: () => {
+        const info = get().gl.info;
+        return { calls: info.render.calls, triangles: info.render.triangles };
       },
     };
 

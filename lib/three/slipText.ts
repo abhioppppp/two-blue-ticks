@@ -21,6 +21,10 @@ export interface SlipLayout {
   glyphs: Glyph[];
   /** Order in which characters scramble, deterministic per text. */
   order: number[];
+  /** Left to right across the slip (all lines together): the order the message key's sweep scrambles them. */
+  sweep: number[];
+  /** Each glyph's centre across the slip, 0 (left edge) to 1 (right edge), in `sweep` order. */
+  sweepAt: number[];
 }
 
 const PAD = 0.07;
@@ -87,7 +91,9 @@ export function layoutSlip(ctx: CanvasRenderingContext2D, text: string, family: 
   });
   let seed = 0;
   for (const c of text) seed = (seed * 31 + (c.codePointAt(0) ?? 0)) % 2147483647;
-  return { text, size, lines, lineY, glyphs, order: shuffleOrder(glyphs.length, seed) };
+  const sweep = glyphs.map((_, i) => i).sort((a, b) => glyphs[a]!.x + glyphs[a]!.w / 2 - (glyphs[b]!.x + glyphs[b]!.w / 2));
+  const sweepAt = sweep.map((i) => (glyphs[i]!.x + glyphs[i]!.w / 2) / W);
+  return { text, size, lines, lineY, glyphs, order: shuffleOrder(glyphs.length, seed), sweep, sweepAt };
 }
 
 export const COLORS = { amber: "#f4a62a", ink: "#2a1b06", violet: "#5634d0" };
@@ -100,6 +106,7 @@ export function drawSlip(
   monoFamily: string,
   cipher: string,
   scrambled: number,
+  order: readonly number[] = layout.order,
 ): void {
   const { width: W, height: H } = ctx.canvas;
   ctx.fillStyle = COLORS.amber;
@@ -112,20 +119,16 @@ export function drawSlip(
     layout.lines.forEach((line, i) => ctx.fillText(line, W / 2, layout.lineY[i]!));
     return;
   }
-  const swap = new Set(layout.order.slice(0, scrambled));
+  const swap = new Set(order.slice(0, scrambled));
+  // Two passes, one font each: switching `ctx.font` per glyph is what made each redraw slow.
   ctx.textAlign = "left";
   layout.glyphs.forEach((gl, i) => {
-    if (!swap.has(i)) {
-      ctx.fillStyle = COLORS.ink;
-      ctx.font = `600 ${layout.size}px ${family}`;
-      ctx.fillText(gl.g, gl.x, gl.y);
-      return;
-    }
-    const c = cipher.length ? cipher[i % cipher.length]! : "#";
-    ctx.fillStyle = COLORS.violet;
-    ctx.font = `600 ${Math.round(layout.size * 0.86)}px ${monoFamily}`;
-    ctx.textAlign = "center";
-    ctx.fillText(c, gl.x + gl.w / 2, gl.y);
-    ctx.textAlign = "left";
+    if (!swap.has(i)) ctx.fillText(gl.g, gl.x, gl.y);
+  });
+  ctx.fillStyle = COLORS.violet;
+  ctx.font = `600 ${Math.round(layout.size * 0.86)}px ${monoFamily}`;
+  ctx.textAlign = "center";
+  layout.glyphs.forEach((gl, i) => {
+    if (swap.has(i)) ctx.fillText(cipher.length ? cipher[i % cipher.length]! : "#", gl.x + gl.w / 2, gl.y);
   });
 }

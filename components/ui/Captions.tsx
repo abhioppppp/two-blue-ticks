@@ -10,7 +10,7 @@ import { CipherBlock, OnlineSwitch, OpenResult, StopList } from "./SceneExtras";
 const EXTRAS: Partial<Record<SceneId, () => React.ReactNode>> = {
   type: () => <Composer />,
   lock: () => <CipherBlock />,
-  server: () => <CipherBlock note />,
+  server: () => <CipherBlock />,
   offline: () => <OnlineSwitch />,
   unlock: () => <OpenResult />,
   journey: () => <StopList />,

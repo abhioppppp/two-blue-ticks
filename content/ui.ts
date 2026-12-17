@@ -45,3 +45,11 @@ export const UI = {
   engineError: "The 3D view couldn't start.",
   retry: "Try the 3D view again",
 } as const;
+
+/** Words drawn on the 3D phone screens (an original chat interface, lib/three/screenArt.ts). */
+export const SCREEN_TEXT = {
+  time: "10:08",
+  yourChat: "Your friend",
+  friendChat: "You",
+  input: "Message",
+} as const;

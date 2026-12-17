@@ -20,7 +20,7 @@ const PLACES: { at: Vec3; label: string; scene: SceneId; overviewOnly?: boolean 
   { at: [WORLD.wifiRouter[0], 1.7, WORLD.wifiRouter[2]], label: "Wi-Fi router", scene: "travel", overviewOnly: true },
   { at: [WORLD.tower.base[0], WORLD.tower.height + 1.0, WORLD.tower.base[2]], label: "Cell tower", scene: "travel", overviewOnly: true },
   { at: [13.8, 1.3, -1.3], label: "Fibre", scene: "travel", overviewOnly: true },
-  { at: [19.6, 3.4, -3.4], label: "Data hall (illustration)", scene: "server", overviewOnly: true },
+  { at: [19.6, 3.4, -3.4], label: "Data hall", scene: "server", overviewOnly: true },
   { at: [25.4, 2.4, -1.6], label: "Waiting shelf", scene: "offline", overviewOnly: true },
 ];
 

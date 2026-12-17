@@ -7,10 +7,12 @@ import { CameraRig } from "./camera/CameraRig";
 import { TickerBridge } from "./engine/TickerBridge";
 import { renderGate } from "./engine/renderGate";
 import { Daylight } from "./environment/Daylight";
-import { Screens } from "./objects/Screens";
+import { Studio } from "./environment/Studio";
+import { Phones } from "./objects/Phones";
 import { StaticSet } from "./objects/StaticSet";
 import { KeysAndSecret } from "./scenes/KeysAndSecret";
 import { Labels } from "./scenes/Labels";
+import { MemoryInset } from "./scenes/MemoryInset";
 import { Message } from "./scenes/Message";
 import { ServerActs } from "./scenes/ServerActs";
 
@@ -39,12 +41,14 @@ export default function Experience() {
       <TickerBridge />
       <CameraRig />
       <Daylight />
+      <Studio />
       <StaticSet />
-      <Screens />
+      <Phones />
       <KeysAndSecret />
       <Message />
       <ServerActs />
       <Labels />
+      <MemoryInset />
     </Canvas>
   );
 }

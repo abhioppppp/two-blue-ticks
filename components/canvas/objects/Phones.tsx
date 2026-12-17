@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { CanvasTexture, SRGBColorSpace } from "three";
+import { MILESTONES as M } from "@/config/journey";
+import { WORLD } from "@/config/world";
+import { journey } from "@/lib/journey/runtime";
+import { ramp, smooth } from "@/lib/state/machine";
+import { drawFriend, drawYours, SCREEN_PX } from "@/lib/three/screenArt";
+import { useJourneyStore } from "@/stores/journey";
+import { useMessageStore } from "@/stores/message";
+import { Phone } from "./Phone";
+
+export function makeScreenCanvas() {
+  const canvas = document.createElement("canvas");
+  canvas.width = SCREEN_PX.w;
+  canvas.height = SCREEN_PX.h;
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  tex.anisotropy = 8;
+  return { canvas, ctx: canvas.getContext("2d")!, tex };
+}
+
+function useScreen() {
+  const s = useMemo(() => makeScreenCanvas(), []);
+  useEffect(() => () => s.tex.dispose(), [s]);
+  return s;
+}
+
+/**
+ * The two phones on the table. Their screens are canvas textures drawn only when what they show changes, never every
+ * frame: yours shows the sent bubble with the ticks your phone knows about; your friend's wakes when they come online.
+ * Your friend's glass fades in scene 8 so the camera can look inside.
+ */
+export function Phones() {
+  const yours = useScreen();
+  const friend = useScreen();
+  const friendGlass = useRef(1);
+  const friendKey = useRef("");
+
+  useEffect(() => {
+    const redraw = () => {
+      const { ticks } = useJourneyStore.getState().snap;
+      drawYours(yours.ctx, useMessageStore.getState().sentText, ticks);
+      yours.tex.needsUpdate = true;
+    };
+    redraw();
+    const a = useJourneyStore.subscribe((s, p) => s.snap.ticks !== p.snap.ticks && redraw());
+    const b = useMessageStore.subscribe((s, p) => s.sentText !== p.sentText && redraw());
+    void document.fonts?.ready.then(() => {
+      redraw();
+      friendKey.current = "";
+    });
+    return () => {
+      a();
+      b();
+    };
+  }, [yours]);
+
+  useFrame(() => {
+    const j = journey.j;
+    const override = useMessageStore.getState().override;
+    const online = override === true || j >= M.friendOnline;
+    const notified = override !== true && j >= M.notifyArrive && j < M.readOpen;
+    const key = `${online}|${notified}`;
+    if (key !== friendKey.current) {
+      friendKey.current = key;
+      drawFriend(friend.ctx, online, notified);
+      friend.tex.needsUpdate = true;
+    }
+    friendGlass.current = 1 - 0.8 * smooth(ramp(j, M.glassFade - 0.15, M.glassFade)) * (1 - smooth(ramp(j, M.readOpen - 0.1, M.readOpen)));
+  });
+
+  return (
+    <>
+      <Phone at={WORLD.yourPhone} finish="yours" screen={yours.tex} />
+      <Phone at={WORLD.friendPhone} finish="friend" screen={friend.tex} glass={friendGlass} />
+    </>
+  );
+}

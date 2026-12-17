@@ -10,15 +10,13 @@ import { journey } from "@/lib/journey/runtime";
 import { ramp, smooth } from "@/lib/state/machine";
 
 const PUBLIC = "#fbfaf7";
-const PRIVATE = neutral.graphite;
 /** The shared secret: a two-tone neutral block (it is a key, not text, so it carries no meaning colour). */
 const SECRET_DARK = "#9aa1a8";
 const PIECE: Vec3 = [0.42, 0.14, 0.3];
 const STORE_TOP = 1.0 + PIECE[1] / 2;
 const [kx, , kz] = WORLD.keyStore;
 
-/** Three key pairs made on your phone at install time (identity, signed pre-key, one-time pre-key). */
-const PAIRS = [-0.75, 0, 0.75];
+/** Your three public pieces (identity, signed pre-key, one-time pre-key), uploaded at install: already on the server. */
 const STORE_SLOTS: Vec3[] = [
   [kx - 0.5, STORE_TOP, kz - 0.25],
   [kx, STORE_TOP, kz - 0.25],
@@ -29,9 +27,6 @@ const FRIEND_SLOTS: Vec3[] = [
   [kx - 0.25, STORE_TOP, kz + 0.25],
   [kx + 0.25, STORE_TOP, kz + 0.25],
 ];
-const DRAWER: Vec3 = [0.85, 0.27, -2.2];
-
-const tmp = new Vector3();
 const a = new Vector3();
 const b = new Vector3();
 
@@ -54,13 +49,11 @@ function Piece({ color, refCb }: { color: string; refCb: (m: Mesh | null) => voi
 }
 
 /**
- * Scene 1 (flashback): key pairs split inside your phone; public halves fly to the server's key store, private
- * halves drop into the phone's drawer. Scene 2: your friend's public pieces come to your phone and four pieces lock
+ * Your public pieces wait on the server's key store from the start: they were uploaded at install, which scene 1
+ * shows inside the memory card (MemoryInset.tsx). Scene 2: your friend's public pieces come to your phone and four pieces lock
  * into a secret shape; an empty outline waits above your friend's phone. Scene 8: that outline fills in.
  */
 export function KeysAndSecret() {
-  const pub = useRef<(Mesh | null)[]>([]);
-  const priv = useRef<(Mesh | null)[]>([]);
   const friendPub = useRef<(Mesh | null)[]>([]);
   const fetched = useRef<(Mesh | null)[]>([]);
   const secret = useRef<Group>(null);
@@ -70,29 +63,6 @@ export function KeysAndSecret() {
 
   useFrame(() => {
     const j = journey.j;
-    const appear = smooth(ramp(j, 1.05, 1.18));
-    const split = smooth(ramp(j, 1.22, 1.38));
-    const fly = smooth(ramp(j, 1.42, 1.86));
-    const drop = smooth(ramp(j, 1.42, 1.6));
-
-    PAIRS.forEach((dx, i) => {
-      const home: Vec3 = [dx, 0.32, -0.9];
-      const p = pub.current[i];
-      if (p) {
-        p.visible = j >= 1.05;
-        if (fly < 1e-4) p.position.set(home[0] - 0.24 + split * -0.1, home[1] + split * 0.55, home[2]);
-        else arc([home[0] - 0.34, home[1] + 0.55, home[2]], STORE_SLOTS[i]!, fly, 6 + i * 0.6, p.position);
-        p.scale.setScalar(Math.max(0.001, appear));
-      }
-      const q = priv.current[i];
-      if (q) {
-        q.visible = j >= 1.05 && j < 1.62;
-        q.position.set(home[0] + 0.24 + split * 0.1, home[1], home[2]);
-        if (drop > 0) q.position.lerp(tmp.set(...DRAWER), drop);
-        q.scale.setScalar(Math.max(0.001, appear * (1 - smooth(ramp(j, 1.55, 1.62)))));
-      }
-    });
-
     FRIEND_SLOTS.forEach((slot, i) => {
       const f = friendPub.current[i];
       if (f) {
@@ -141,11 +111,11 @@ export function KeysAndSecret() {
 
   return (
     <>
-      {PAIRS.map((_, i) => (
-        <group key={i}>
-          <Piece color={PUBLIC} refCb={(m) => void (pub.current[i] = m)} />
-          <Piece color={PRIVATE} refCb={(m) => void (priv.current[i] = m)} />
-        </group>
+      {STORE_SLOTS.map((slot, i) => (
+        <mesh key={i} position={slot} castShadow>
+          <boxGeometry args={PIECE} />
+          <meshStandardMaterial color={PUBLIC} roughness={0.6} />
+        </mesh>
       ))}
       {FRIEND_SLOTS.map((_, i) => (
         <group key={i}>

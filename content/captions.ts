@@ -60,7 +60,7 @@ export const CAPTIONS: Record<SceneId, Caption> = {
     sentence: "It reads the delivery label, not the words inside. One tick: the server has your message.",
     describe:
       "In an open-roofed hall the outer shell opens. A scanner reads the capsule's delivery label, To: your friend's phone, but shows only scrambled text for the contents. One tick appears.",
-    facts: ["server.cantRead", "server.label", "ticks.one.server", "server.design"],
+    facts: ["server.cantRead", "server.label", "ticks.one.server"],
   },
   offline: {
     name: "Waiting",
