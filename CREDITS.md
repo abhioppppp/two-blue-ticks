@@ -16,6 +16,11 @@ The Phase 0 concept boards also used Fraunces, Source Sans 3, IBM Plex Mono, Unb
 ## Illustrations
 
 The concept-board frames are drawn procedurally in `docs/concepts/frames.js`. No third-party images, icons or screenshots are used. The chat interface, tick glyphs and icons are original.
+The desktop and mobile posters are rendered from the app itself. The interface and 3D effects use no downloaded sound or image files.
+
+## Audio
+
+The sound toggle uses procedural Web Audio tones. No audio files or remote audio services are used.
 
 ## Software
 

@@ -88,6 +88,43 @@ Open for Phase 5:
 - Mobile frame rate: remeasure the CPU-throttled proxy with the laptop on its charger.
 - Test on a real phone.
 
+## Phase 5 (at gate)
+
+Built:
+
+- Settings persistence and sound: quality, motion and sound only under `tbt-settings`; sound is off and creates no AudioContext until enabled.
+- Quality tiers and measured adaptation; no post-processing on any tier (D-77).
+- Reduced-motion stills with 300 ms cross-fades; scroll-linked object motion remains and experiments jump on arrival (D-78).
+- Illustrated no-WebGL journey and loading posters rendered from the app's own overview/first frame (D-83, D-84).
+- Mobile header short labels and header z-order; the basic `window.__tbt` test hook is installed even without a canvas.
+- Context-loss guard and Retry render-gate unblock (D-87).
+- Phase 5 hardening decisions are recorded as D-76 through D-87.
+
+Checks, 18 December 2026:
+
+- `npm run check`: passed; 9 unit-test files and 71 unit tests passed. Lint had four existing warnings in `.github/modernize/`.
+- `npm run build`: passed.
+- `npm run test:e2e`: 77 passed, 3 skipped across desktop and mobile; both projects passed the screenshot, journey, privacy, settings,
+  reduced-motion, no-WebGL, illustrated, context-loss, loading and quality-budget coverage.
+- Memory after five desktop replay cycles remained stable: geometries 101, textures 14, programs 59 after the first replay; heap remained below 25 MB.
+- Desktop and mobile scene and experiment screenshots were reviewed. No core scene clipping or lost-message-object issue was found.
+- Reduced-motion, illustrated mode and no-WebGL behavior passed at 1440×900 and 390×844.
+- Laptop battery status was on AC power: `BatteryStatus` 2, 98% charge.
+
+Frame rate, 18 December 2026 on the production build, Intel UHD Graphics 620:
+
+| Profile | Lock | Server | Whole journey | Experiments |
+|---|---:|---:|---:|---|
+| Desktop 1440×900, DPR 1, High | 56.8–57.4 fps | 59.4 fps | 59 fps | 59.8–60 fps |
+| Mobile proxy 390×844, DPR 2, CPU 4×, Medium | 16.2 fps first run, 28.7 fps second run | 26.7 fps | 29.4 fps | 35.1–38.9 fps |
+
+Known weak spots:
+
+- Not tested on a real phone.
+- Mobile frame rate measured only with a CPU-throttled proxy.
+- Far devices remain somewhat small in mobile experiment shots.
+- Low tier drops small parts in wide shots.
+
 ## How to check
 
 ```
