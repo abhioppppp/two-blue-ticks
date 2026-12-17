@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/*
+ * Two Blue Ticks. Colour meanings never change (DECISIONS.md D-03): amber = readable text, violet = encrypted,
+ * blue = receipts coming back. Everything else is plaster, clay and graphite. Dark ink on amber, never amber text.
+ */
+
+:root {
+  color-scheme: light;
+  --kb-offset: 0px;
+  --sheet-gap: 0.75rem;
+}
+
+html {
+  background: var(--color-sky-morning);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  overscroll-behavior-y: none;
+}
+
+/* Each scene's scroll length comes from config/journey.ts (desktop vh, mobile svh). */
+.scene {
+  position: relative;
+  height: calc(var(--len-d) * 1vh);
+}
+@media (max-width: 767px) {
+  .scene {
+    height: calc(var(--len-m) * 1svh);
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Overlays fade between scenes; reduced motion keeps a short cross-fade only. */
+.fade {
+  transition:
+    opacity var(--duration-sheet) var(--ease-ui),
+    transform var(--duration-sheet) var(--ease-ui),
+    visibility 0s linear var(--duration-sheet);
+}
+.fade[data-on="true"] {
+  transition:
+    opacity var(--duration-sheet) var(--ease-ui),
+    transform var(--duration-sheet) var(--ease-ui),
+    visibility 0s;
+}
+.fade[data-on="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+html[data-motion="reduce"] .fade {
+  transform: none !important;
+}
+
+/* The on-screen keyboard must never cover the composer: the sheet rides on top of it (Composer.tsx). */
+.sheet-bottom {
+  bottom: calc(var(--kb-offset) + var(--sheet-gap));
+}
+
+dialog.deeper::backdrop {
+  background: rgb(29 35 41 / 0.28);
+}
+dialog.deeper[open] {
+  animation: deeper-in var(--duration-sheet) var(--ease-sheet);
+}
+@keyframes deeper-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@media (min-width: 768px) {
+  @keyframes deeper-in {
+    from {
+      opacity: 0;
+      transform: translateX(2rem);
+    }
+  }
+}
+html[data-motion="reduce"] dialog.deeper[open] {
+  animation: none;
+}
+
+/* Flashback cue (scene 1): a cool, framed edge around the whole view. */
+.flashback-frame {
+  box-shadow:
+    inset 0 0 0 10px rgb(207 217 230 / 0.92),
+    inset 0 0 0 11px rgb(82 91 100 / 0.35),
+    inset 0 0 80px 20px rgb(185 200 216 / 0.55);
+}

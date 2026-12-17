@@ -2,20 +2,16 @@
 
 Everything on the site is original, procedural, or used under the licence listed here.
 
-## Fonts (Phase 0 concept boards; the site will use direction A's fonts only)
+## Fonts (site)
 
-All under the SIL Open Font License 1.1. The boards load them from Google Fonts; the site will self-host them through `next/font`.
+All under the SIL Open Font License 1.1, self-hosted through `next/font` (no request to Google at run time).
 
-- Bricolage Grotesque (Mathieu Triay)
-- Atkinson Hyperlegible Next (Braille Institute of America)
-- JetBrains Mono (JetBrains)
-- Fraunces (Undercase Type)
-- Source Sans 3 (Adobe)
-- IBM Plex Mono (IBM)
-- Unbounded (NaN)
-- Figtree (Erik Kennedy)
-- Martian Mono (Evil Martians)
-- Planned fallbacks: Noto Sans Devanagari, Noto Sans Tamil (Google)
+- Bricolage Grotesque (Mathieu Triay): headlines
+- Atkinson Hyperlegible Next (Braille Institute of America): body text
+- JetBrains Mono (JetBrains): ciphertext
+- Noto Sans Devanagari and Noto Sans Tamil (Google): Hindi and Tamil messages
+
+The Phase 0 concept boards also used Fraunces, Source Sans 3, IBM Plex Mono, Unbounded, Figtree and Martian Mono (all OFL 1.1). The site does not.
 
 ## Illustrations
 
@@ -23,7 +19,13 @@ The concept-board frames are drawn procedurally in `docs/concepts/frames.js`. No
 
 ## Software
 
-Licences for each package are listed in `docs/BLUEPRINT.md` §9 and will be recorded here once installed. GSAP is used under GreenSock's Standard "no charge" licence.
+- Next.js, React, three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing, postprocessing, Zustand, Lenis, Tailwind CSS: MIT
+- GSAP and @gsap/react: GreenSock's Standard "no charge" licence
+- TypeScript, Playwright: Apache 2.0
+- Vitest, ESLint: MIT
+- axe-core and @axe-core/playwright: MPL 2.0
+
+Every 3D object is built in code. No third-party models, textures or HDR files are used.
 
 ## Trademarks
 

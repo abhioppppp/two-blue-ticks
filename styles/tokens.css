@@ -1,0 +1,62 @@
+/* Generated from config/tokens.ts by `npm run tokens`. Do not edit by hand. */
+
+@theme {
+  --color-amber: #f4a62a;
+  --color-amber-ink: #2a1b06;
+  --color-amber-deep: #b86e00;
+  --color-violet: #5634d0;
+  --color-violet-ink: #ffffff;
+  --color-blue: #1662db;
+  --color-plaster: #f5f4f0;
+  --color-card: #dcdfe0;
+  --color-clay: #e8d5c6;
+  --color-graphite: #4a4f55;
+  --color-ink: #1d2329;
+  --color-ink-soft: #525b64;
+  --color-line: #c9cdd0;
+  --color-glass: #ffffff;
+  --color-tick-grey: #6f7680;
+  --color-sky-morning: #dfe8f0;
+  --color-sky-afternoon: #f6e3cc;
+  --color-ground-morning: #dbe4ec;
+  --color-ground-afternoon: #f2dfcb;
+  --color-sun-morning: #fff6e8;
+  --color-sun-afternoon: #ffd9a8;
+  --color-shade-morning: #b9c8d8;
+  --color-shade-afternoon: #d8b89a;
+  --color-flashback: #cfd9e6;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.563rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: 3.052rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.125rem;
+  --radius-pill: 999px;
+
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 90rem;
+
+  --ease-micro: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-ui: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-sheet: cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+@theme inline {
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), var(--font-noto-deva), var(--font-noto-taml), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+:root {
+  --duration-micro: 150ms;
+  --duration-ui: 250ms;
+  --duration-sheet: 350ms;
+}

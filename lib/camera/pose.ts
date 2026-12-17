@@ -1,0 +1,63 @@
+import { Vector3 } from "three";
+import { CAMERA_KEYS, MOBILE_FRAMING, type CameraKey } from "@/config/camera";
+import type { OnlineOverride } from "@/lib/state/machine";
+import { smooth } from "@/lib/state/machine";
+import { messagePosition } from "@/lib/world/path";
+
+export interface Pose {
+  position: Vector3;
+  target: Vector3;
+  /** Vertical field of view in degrees. */
+  fov: number;
+}
+
+const msg = new Vector3();
+const a: Pose = { position: new Vector3(), target: new Vector3(), fov: 40 };
+const b: Pose = { position: new Vector3(), target: new Vector3(), fov: 40 };
+
+function evalKey(key: CameraKey, j: number, override: OnlineOverride, out: Pose, portrait: boolean): Pose {
+  const shot = portrait && key.mobile ? key.mobile : key;
+  if ("follow" in shot) {
+    messagePosition(j, override, msg);
+    out.target.copy(msg);
+    out.position.set(msg.x + shot.follow[0], msg.y + shot.follow[1], msg.z + shot.follow[2]);
+  } else {
+    out.position.set(...shot.pos);
+    out.target.set(...shot.target);
+  }
+  out.fov = shot.fov;
+  // Portrait screens without their own composition: pull back along the view line and widen the lens a little.
+  if (portrait && !key.mobile) {
+    out.position.sub(out.target).multiplyScalar(MOBILE_FRAMING.distance).add(out.target);
+    out.fov += MOBILE_FRAMING.fovAdd;
+  }
+  return out;
+}
+
+/** The camera pose at journey progress `j` for a viewport `aspect` (width / height). Pure apart from `out`. */
+export function poseAt(
+  j: number,
+  aspect: number,
+  override: OnlineOverride,
+  out: Pose = { position: new Vector3(), target: new Vector3(), fov: 40 },
+  keys: readonly CameraKey[] = CAMERA_KEYS,
+): Pose {
+  const portrait = aspect < MOBILE_FRAMING.aspectBelow;
+  const first = keys[0]!;
+  const last = keys[keys.length - 1]!;
+  if (j <= first.j) evalKey(first, j, override, out, portrait);
+  else if (j >= last.j) evalKey(last, j, override, out, portrait);
+  else {
+    let i = 0;
+    while (i < keys.length - 2 && j >= keys[i + 1]!.j) i++;
+    const k0 = keys[i]!;
+    const k1 = keys[i + 1]!;
+    const t = smooth((j - k0.j) / (k1.j - k0.j));
+    evalKey(k0, j, override, a, portrait);
+    evalKey(k1, j, override, b, portrait);
+    out.position.lerpVectors(a.position, b.position, t);
+    out.target.lerpVectors(a.target, b.target, t);
+    out.fov = a.fov + (b.fov - a.fov) * t;
+  }
+  return out;
+}
