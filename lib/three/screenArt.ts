@@ -139,13 +139,8 @@ export function drawTicks(ctx: CanvasRenderingContext2D, ticks: Ticks, x: number
   ctx.restore();
 }
 
-export function drawYours(ctx: CanvasRenderingContext2D, text: string | null, ticks: Ticks) {
-  begin(ctx);
-  chatChrome(ctx, SCREEN_TEXT.yourChat, C.avatarYours);
-  if (ticks === "none" || !text) return;
-  // Your sent message: readable text, so amber with dark ink.
-  ctx.font = `600 29px ${canvasFonts.text}`;
-  const maxW = W - 170;
+/** Wraps the message into at most two lines that fit `maxW`, with an ellipsis if it runs over. */
+function bubbleLines(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
   const lines: string[] = [];
   let line = "";
   for (const g of graphemes(text)) {
@@ -157,13 +152,20 @@ export function drawYours(ctx: CanvasRenderingContext2D, text: string | null, ti
   }
   if (lines.length < 2 && line) lines.push(line);
   else if (lines.length === 2 && line && lines.join("").length < text.length) lines[1] = `${lines[1]!.slice(0, -1)}…`;
+  return lines;
+}
+
+/** A message bubble: readable text, so amber with dark ink. Sent bubbles sit right with ticks; received ones left. */
+function bubble(ctx: CanvasRenderingContext2D, text: string, side: "sent" | "received", ticks: Ticks | null) {
+  ctx.font = `600 29px ${canvasFonts.text}`;
+  const lines = bubbleLines(ctx, text, W - 170);
   const bw = Math.min(W - 64, Math.max(...lines.map((l) => ctx.measureText(l).width)) + 64);
   const bh = 34 + lines.length * 38 + 40;
-  const bx = W - 26 - bw;
+  const bx = side === "sent" ? W - 26 - bw : 26;
   const by = 190;
   ctx.fillStyle = meaning.amber;
   ctx.beginPath();
-  ctx.roundRect(bx, by, bw, bh, [26, 26, 8, 26]);
+  ctx.roundRect(bx, by, bw, bh, side === "sent" ? [26, 26, 8, 26] : [26, 26, 26, 8]);
   ctx.fill();
   ctx.fillStyle = meaning.amberInk;
   ctx.textBaseline = "top";
@@ -172,12 +174,20 @@ export function drawYours(ctx: CanvasRenderingContext2D, text: string | null, ti
   ctx.globalAlpha = 0.7;
   ctx.font = `500 18px ${canvasFonts.text}`;
   const tw = ctx.measureText(SCREEN_TEXT.time).width;
-  ctx.fillText(SCREEN_TEXT.time, bx + bw - 64 - tw, by + bh - 16);
+  ctx.fillText(SCREEN_TEXT.time, bx + bw - (ticks ? 64 : 24) - tw, by + bh - 16);
   ctx.globalAlpha = 1;
-  drawTicks(ctx, ticks, bx + bw - 56, by + bh - 40, 2.2);
+  if (ticks) drawTicks(ctx, ticks, bx + bw - 56, by + bh - 40, 2.2);
 }
 
-export function drawFriend(ctx: CanvasRenderingContext2D, online: boolean, notified: boolean) {
+export function drawYours(ctx: CanvasRenderingContext2D, text: string | null, ticks: Ticks) {
+  begin(ctx);
+  chatChrome(ctx, SCREEN_TEXT.yourChat, C.avatarYours);
+  if (ticks === "none" || !text) return;
+  bubble(ctx, text, "sent", ticks);
+}
+
+/** Your friend's screen: asleep, then awake with a notification that says nothing, then the chat with your words. */
+export function drawFriend(ctx: CanvasRenderingContext2D, online: boolean, notified: boolean, received: string | null = null) {
   begin(ctx);
   if (!online) {
     // Asleep: a dimmed (not dark) lock screen.
@@ -193,6 +203,10 @@ export function drawFriend(ctx: CanvasRenderingContext2D, online: boolean, notif
     return;
   }
   chatChrome(ctx, SCREEN_TEXT.friendChat, C.avatarFriend);
+  if (received) {
+    bubble(ctx, received, "received", null);
+    return;
+  }
   if (notified) {
     // The notification says only that something arrived: the words are still locked.
     ctx.fillStyle = "#ffffff";
@@ -215,8 +229,16 @@ export function drawFriend(ctx: CanvasRenderingContext2D, online: boolean, notif
   }
 }
 
-/** Scene 1's memory card: the app being installed. A plain rounded icon and a progress bar; no words, no brand. */
-export function drawInstall(ctx: CanvasRenderingContext2D, progress: number) {
+/** The screen's drawing layout (logical units), and where the install bar's track is, so a 3D fill can sit on it. */
+export const SCREEN_LAYOUT = { w: W, h: H } as const;
+export const INSTALL_BAR = { x: 96, y: 600, w: W - 192, h: 16 } as const;
+
+/**
+ * Scene 1's memory card: the app being installed. A plain rounded icon and an empty progress track; no words, no
+ * brand. Drawn once: the growing fill is a thin 3D strip on the glass (MemoryInset.tsx), so the 768 × 1632 texture is
+ * not re-uploaded every step (that cost 50 ms frames on Intel UHD 620).
+ */
+export function drawInstall(ctx: CanvasRenderingContext2D) {
   begin(ctx);
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
@@ -232,10 +254,7 @@ export function drawInstall(ctx: CanvasRenderingContext2D, progress: number) {
   ctx.arc(W / 2, 454, 40, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = C.hair;
-  roundRect(ctx, 96, 600, W - 192, 16, 8);
-  ctx.fill();
-  ctx.fillStyle = neutral.graphite;
-  roundRect(ctx, 96, 600, Math.max(16, (W - 192) * progress), 16, 8);
+  roundRect(ctx, INSTALL_BAR.x, INSTALL_BAR.y, INSTALL_BAR.w, INSTALL_BAR.h, INSTALL_BAR.h / 2);
   ctx.fill();
   ctx.fillStyle = "#c9cdd0";
   roundRect(ctx, W / 2 - 70, H - 26, 140, 7, 3.5);

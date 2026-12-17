@@ -53,3 +53,8 @@ export const SCREEN_TEXT = {
   friendChat: "You",
   input: "Message",
 } as const;
+
+/** Labels in the 3D view that are not place names. `keyStore` relies on facts keys.upload and keys.private. */
+export const SCENE_LABELS = {
+  keyStore: "Server: public keys only",
+} as const;

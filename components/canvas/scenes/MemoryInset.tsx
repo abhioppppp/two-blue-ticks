@@ -15,25 +15,25 @@ import {
   Vector3,
   WebGLRenderTarget,
 } from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { neutral } from "@/config/tokens";
 import { PHONE } from "@/config/world";
 import { INSTALL } from "@/lib/journey/flashback";
 import { journey } from "@/lib/journey/runtime";
 import { ramp, smooth } from "@/lib/state/machine";
-import { drawInstall } from "@/lib/three/screenArt";
+import { drawInstall, INSTALL_BAR, SCREEN_LAYOUT } from "@/lib/three/screenArt";
 import { precompile } from "@/lib/three/precompile";
 import { memorySlot } from "../memorySlot";
-import { Phone } from "../objects/Phone";
+import { KEY_TILE, useKeyHalves } from "../objects/KeyParts";
+import { DISPLAY, DISPLAY_Y, Phone } from "../objects/Phone";
 import { makeScreenCanvas } from "../objects/Phones";
 
 /** The memory's own light: cooler and softer than the present-day table (DECISIONS.md D-22). */
 const MEMORY = { sky: "#d9e1eb", ground: "#ccd6e1", shade: "#a9b8c9", sun: "#eef3fa" } as const;
 const PUBLIC = "#fbfaf7";
 /** Keys are drawn larger here than on the table, so they read in a 280 px card. */
-const PIECE: [number, number, number] = [0.63, 0.21, 0.45];
-const HALF_W = PIECE[0] / 2 + 0.004;
-const PAIRS = [-1.55, 0, 1.55];
+/** Key pairs are drawn larger here than on the table, so they read in a 280 px card. */
+const TILE_SCALE = 1.3;
+const PAIRS = [-1.6, 0, 1.6];
 /** The phone lies sideways to fit the landscape card: its drawer (local [0.85, -2.2]) ends up back left. */
 const DRAWER_TOP = PHONE.wall + 0.2;
 const DRAWER: [number, number] = [-2.2, -0.85];
@@ -49,8 +49,9 @@ function InstallMoment() {
   const priv = useRef<(Mesh | null)[]>([]);
   const glass = useRef(1);
   const screen = useMemo(() => makeScreenCanvas(), []);
-  const drawnAt = useRef(-1);
-  const piece = useMemo(() => new RoundedBoxGeometry(PIECE[0], PIECE[1], PIECE[2], 3, 0.045), []);
+  const drawn = useRef(false);
+  const fill = useRef<Mesh>(null);
+  const halves = useKeyHalves();
   const mats = useMemo(
     () => ({
       pub: new MeshStandardMaterial({ color: PUBLIC, roughness: 0.45 }),
@@ -61,11 +62,10 @@ function InstallMoment() {
   useEffect(
     () => () => {
       screen.tex.dispose();
-      piece.dispose();
       mats.pub.dispose();
       mats.priv.dispose();
     },
-    [screen, piece, mats],
+    [screen, mats],
   );
 
   useFrame(() => {
@@ -76,35 +76,44 @@ function InstallMoment() {
     const away = smooth(ramp(t, ...INSTALL.away));
     const sink = smooth(ramp(t, INSTALL.away[0], INSTALL.away[0] + 0.2));
 
-    // The install screen, redrawn only when the bar visibly moves.
-    const step = Math.round(barT * 60);
-    if (step !== drawnAt.current) {
-      drawnAt.current = step;
-      drawInstall(screen.ctx, step / 60);
+    // The install screen is drawn once; the bar's fill is a strip on the glass that grows with progress.
+    if (!drawn.current) {
+      drawn.current = true;
+      drawInstall(screen.ctx);
       screen.tex.needsUpdate = true;
     }
     // The glass clears once installed, so the drawer inside is visible.
     glass.current = 1 - 0.88 * smooth(ramp(t, INSTALL.rise[0], INSTALL.rise[1]));
+    const f = fill.current;
+    if (f) {
+      const full = (INSTALL_BAR.w / SCREEN_LAYOUT.w) * DISPLAY.w;
+      const w = Math.max(0.001, barT * full);
+      f.visible = glass.current > 0.5;
+      f.scale.x = w;
+      f.position.x = ((INSTALL_BAR.x / SCREEN_LAYOUT.w) - 0.5) * DISPLAY.w + w / 2;
+      (f.material as MeshStandardMaterial).opacity = glass.current;
+    }
 
     PAIRS.forEach((dx, i) => {
       const y = SCREEN_Y + 0.12 + rise * 1.35;
       const p = pub.current[i];
       if (p) {
         p.visible = rise > 0.001 && away < 0.999;
-        tmpA.set(dx - HALF_W - 0.16 * split, y + 0.42 * split, 0.2);
+        tmpA.set(dx - 0.16 * split, y + 0.42 * split, 0.2);
         // Off to the server: up and away towards the back of the table, out of the card.
         tmpB.set(5 + dx * 1.2, 7, -9);
         p.position.lerpVectors(tmpA, tmpB, away);
         p.position.y += Math.sin(Math.PI * away) * 1.2;
-        p.scale.setScalar(Math.max(0.001, rise * (1 - 0.45 * away)));
+        p.scale.setScalar(Math.max(0.001, rise * TILE_SCALE * (1 - 0.45 * away)));
       }
       const q = priv.current[i];
       if (q) {
         q.visible = rise > 0.001;
-        tmpA.set(dx + HALF_W + 0.16 * split, y, 0.2);
-        tmpB.set(DRAWER[0], DRAWER_TOP + PIECE[1] / 2 + i * (PIECE[1] + 0.01), DRAWER[1]);
+        tmpA.set(dx + 0.16 * split, y, 0.2);
+        // Into the drawer, stacked; the seam side sits over the drawer's middle.
+        tmpB.set(DRAWER[0] - 0.2, DRAWER_TOP + KEY_TILE.thick * 0.7 + i * (KEY_TILE.thick + 0.035), DRAWER[1]);
         q.position.lerpVectors(tmpA, tmpB, sink);
-        q.scale.setScalar(Math.max(0.001, rise));
+        q.scale.setScalar(Math.max(0.001, rise * TILE_SCALE * (1 - 0.3 * sink)));
       }
     });
   });
@@ -132,10 +141,22 @@ function InstallMoment() {
         <meshStandardMaterial color={MEMORY.ground} roughness={0.95} />
       </mesh>
       <Phone at={[0, 0, 0]} finish="yours" screen={screen.tex} glass={glass} rotationY={Math.PI / 2} />
+      {/* The install bar's fill, on the glass, in the phone's own frame */}
+      <group rotation-y={Math.PI / 2}>
+        <mesh
+          ref={fill}
+          position={[0, DISPLAY_Y + 0.0009, ((INSTALL_BAR.y + INSTALL_BAR.h / 2) / SCREEN_LAYOUT.h - 0.5) * DISPLAY.h]}
+          rotation-x={-Math.PI / 2}
+          scale={[0.001, (INSTALL_BAR.h / SCREEN_LAYOUT.h) * DISPLAY.h, 1]}
+        >
+          <planeGeometry args={[1, 1]} />
+          <meshStandardMaterial color={neutral.graphite} roughness={0.5} transparent />
+        </mesh>
+      </group>
       {PAIRS.map((_, i) => (
         <group key={i}>
-          <mesh ref={(m) => void (pub.current[i] = m)} geometry={piece} material={mats.pub} castShadow visible={false} />
-          <mesh ref={(m) => void (priv.current[i] = m)} geometry={piece} material={mats.priv} castShadow visible={false} />
+          <mesh ref={(m) => void (pub.current[i] = m)} geometry={halves.pub} material={mats.pub} castShadow visible={false} />
+          <mesh ref={(m) => void (priv.current[i] = m)} geometry={halves.priv} material={mats.priv} castShadow visible={false} />
         </group>
       ))}
     </>

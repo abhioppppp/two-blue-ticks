@@ -40,7 +40,12 @@ function arrival(j: number): number {
 
 /** How present the capsule is (scale): only its scene 8 exit uses this; scene 3 flies the halves in instead. */
 function capsulePresence(j: number): number {
-  return 1 - smooth(ramp(j, M.decrypted + 0.1, M.decrypted + 0.35));
+  return 1 - smooth(ramp(j, M.decrypted + 0.22, M.decrypted + 0.42));
+}
+
+/** Scene 8: once open, the empty halves fall away to either side, onto the glass, before they go. */
+function fallAway(j: number): number {
+  return smooth(ramp(j, M.decrypted - 0.05, M.decrypted + 0.2));
 }
 
 /** Where the message key's sweep is across the slip, 0 (left edge) to 1 (right edge). Scene 8 runs it backwards. */
@@ -175,14 +180,16 @@ export function Message() {
       else c.position.copy(pos);
       c.scale.setScalar(Math.max(0.001, presence));
       const a = j < M.openStart ? arrival(j) : 0;
-      const gap = o * OPEN_GAP + a * 2.4;
-      const tilt = o * o * OPEN_TILT;
+      const f = j >= M.openStart ? fallAway(j) : 0;
+      const gap = o * OPEN_GAP + a * 2.4 + f * 0.5;
+      const tilt = o * o * OPEN_TILT + f * 0.9;
+      const lift = a * 0.7 + o * 0.12 - f * 0.42;
       if (left.current) {
-        left.current.position.set(-gap, a * 0.7 + o * 0.12, 0);
+        left.current.position.set(-gap, lift, 0);
         left.current.rotation.z = tilt;
       }
       if (right.current) {
-        right.current.position.set(gap, a * 0.7 + o * 0.12, 0);
+        right.current.position.set(gap, lift, 0);
         right.current.rotation.z = -tilt;
       }
     }
@@ -238,9 +245,11 @@ export function Message() {
         kg.rotation.set(j < M.scrambleEnd ? -0.35 : -0.35 * (1 - rise), turn * Math.PI * 0.5, 0);
         kg.scale.setScalar(Math.max(0.001, emerge * (1 - gone)));
       } else if (inS8) {
+        // The same key comes out of your friend's completed secret and goes into the latch.
         const lockY = base.y + KEYHOLE_Y - KEY_DEPTH;
         const insert = smooth(ramp(j, M.secretComplete, M.keyTurn));
-        kg.position.set(base.x, lockY + 0.4 * (1 - insert), base.z);
+        const [sx8, sy8, sz8] = ANCHORS.secretFriend;
+        kg.position.set(sx8 + (base.x - sx8) * insert, sy8 + (lockY - sy8) * insert + Math.sin(Math.PI * insert) * 0.5, sz8 + (base.z - sz8) * insert);
         kg.rotation.set(0, smooth(ramp(j, M.keyTurn, M.openStart)) * Math.PI * 0.5, 0);
         kg.scale.setScalar(Math.max(0.001, smooth(ramp(j, M.secretComplete, M.keyTurn - 0.04)) * (1 - smooth(ramp(j, M.openStart, M.decrypted)))));
       }

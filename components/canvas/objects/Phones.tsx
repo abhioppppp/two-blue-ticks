@@ -63,10 +63,15 @@ export function Phones() {
     const override = useMessageStore.getState().override;
     const online = override === true || j >= M.friendOnline;
     const notified = override !== true && j >= M.notifyArrive && j < M.readOpen;
-    const key = `${online}|${notified}`;
+    // Scene 9: the chat opens and shows your words (readable now, so amber).
+    const m = useMessageStore.getState();
+    // Only what the real decryption gave back (or the labelled sample); a rejected capsule shows nothing.
+    const decrypted = m.openStatus === "opened" || m.openStatus === "sample" ? m.opened : null;
+    const received = j >= M.readOpen ? decrypted : null;
+    const key = `${online}|${notified}|${received ?? ""}`;
     if (key !== friendKey.current) {
       friendKey.current = key;
-      drawFriend(friend.ctx, online, notified);
+      drawFriend(friend.ctx, online, notified, received);
       friend.tex.needsUpdate = true;
     }
     friendGlass.current = 1 - 0.8 * smooth(ramp(j, M.glassFade - 0.15, M.glassFade)) * (1 - smooth(ramp(j, M.readOpen - 0.1, M.readOpen)));

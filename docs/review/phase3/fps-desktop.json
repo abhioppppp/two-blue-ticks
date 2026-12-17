@@ -1,0 +1,93 @@
+{
+  "which": "desktop",
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "dpr": 1,
+  "lock": {
+    "seconds": 7.99,
+    "fps": 59.2,
+    "renderedPerSecond": 59.3,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 33.5,
+    "over33ms": 1,
+    "frames": 473,
+    "slow": [
+      [
+        34,
+        3.37
+      ]
+    ]
+  },
+  "server": {
+    "seconds": 7.99,
+    "fps": 59.9,
+    "renderedPerSecond": 60,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 33.3,
+    "over33ms": 0,
+    "frames": 479,
+    "slow": []
+  },
+  "lockAgain": {
+    "seconds": 7.99,
+    "fps": 59.3,
+    "renderedPerSecond": 59.4,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 33.3,
+    "over33ms": 0,
+    "frames": 474,
+    "slow": []
+  },
+  "journey": {
+    "seconds": 30.01,
+    "fps": 59.3,
+    "renderedPerSecond": 59.3,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 50,
+    "over33ms": 5,
+    "frames": 1780,
+    "slow": [
+      [
+        34,
+        3.333
+      ],
+      [
+        50,
+        7.47
+      ],
+      [
+        34,
+        8.531
+      ]
+    ]
+  },
+  "stats": [
+    {
+      "j": 3.35,
+      "calls": 81,
+      "triangles": 116868
+    },
+    {
+      "j": 3.62,
+      "calls": 84,
+      "triangles": 118920
+    },
+    {
+      "j": 5.15,
+      "calls": 114,
+      "triangles": 153264
+    },
+    {
+      "j": 5.42,
+      "calls": 86,
+      "triangles": 116282
+    }
+  ]
+}

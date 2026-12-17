@@ -1,34 +1,49 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Group, Mesh, MeshStandardMaterial, Vector3 } from "three";
+import { Group, LineDashedMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Vector3 } from "three";
 import { MILESTONES as M } from "@/config/journey";
 import { neutral } from "@/config/tokens";
 import { ANCHORS, WORLD, type Vec3 } from "@/config/world";
 import { journey } from "@/lib/journey/runtime";
 import { ramp, smooth } from "@/lib/state/machine";
+import { SECRET, useKeyHalves, useSecretPieces } from "../objects/KeyParts";
+import { KEY_DRAWER } from "../objects/Phone";
 
-const PUBLIC = "#fbfaf7";
-/** The shared secret: a two-tone neutral block (it is a key, not text, so it carries no meaning colour). */
-const SECRET_DARK = "#9aa1a8";
-const PIECE: Vec3 = [0.42, 0.14, 0.3];
-const STORE_TOP = 1.0 + PIECE[1] / 2;
+const PUBLIC_YOURS = "#fbfaf7";
+const PUBLIC_FRIEND = neutral.clay;
+/** The shared secret: a graphite grey, darker than the set (it is key material, not text, so no meaning colour). */
+const SECRET_TONE = "#848b92";
+/** The secret is large and high in the wide shots of the whole table (scenes 2 and 7), and close-up size near the
+ *  phones (the start of scene 3, scene 8). */
+const SECRET_WIDE = { lift: 1.5, scale: 2.5 } as const;
+const SECRET_CLOSE = 1.05;
+/** Tilted towards the camera, which looks down from the front. */
+const SECRET_TILT = 1.05;
+const STORE_SCALE = 0.72;
+const STORE_TOP = 1.0 + 0.06;
 const [kx, , kz] = WORLD.keyStore;
 
-/** Your three public pieces (identity, signed pre-key, one-time pre-key), uploaded at install: already on the server. */
-const STORE_SLOTS: Vec3[] = [
-  [kx - 0.5, STORE_TOP, kz - 0.25],
-  [kx, STORE_TOP, kz - 0.25],
-  [kx + 0.5, STORE_TOP, kz - 0.25],
+/** Your three public halves (identity, signed pre-key, one-time pre-key), uploaded at install. */
+const STORE_YOURS: Vec3[] = [
+  [kx - 0.45, STORE_TOP, kz - 0.22],
+  [kx + 0.05, STORE_TOP, kz - 0.22],
+  [kx + 0.55, STORE_TOP + 0.0, kz - 0.22],
 ];
-/** Your friend's public pieces, already on the server. */
-const FRIEND_SLOTS: Vec3[] = [
-  [kx - 0.25, STORE_TOP, kz + 0.25],
-  [kx + 0.25, STORE_TOP, kz + 0.25],
+/** Your friend's public halves, also on the server. Two travel to your phone in scene 2. */
+const STORE_FRIEND: Vec3[] = [
+  [kx - 0.2, STORE_TOP, kz + 0.25],
+  [kx + 0.3, STORE_TOP, kz + 0.25],
 ];
+
+const drawerOf = (phone: Vec3): Vec3 => [phone[0] + KEY_DRAWER.at[0], KEY_DRAWER.at[1] + 0.1, phone[2] + KEY_DRAWER.at[2]];
+const YOUR_DRAWER = drawerOf(WORLD.yourPhone);
+const FRIEND_DRAWER = drawerOf(WORLD.friendPhone);
+
 const a = new Vector3();
 const b = new Vector3();
+const outward = new Vector3();
 
 /** A raised arc between two points, for pieces flying over the table. */
 function arc(from: Vec3, to: Vec3, t: number, height: number, out: Vector3): Vector3 {
@@ -39,108 +54,135 @@ function arc(from: Vec3, to: Vec3, t: number, height: number, out: Vector3): Vec
   return out;
 }
 
-function Piece({ color, refCb }: { color: string; refCb: (m: Mesh | null) => void }) {
-  return (
-    <mesh ref={refCb} castShadow visible={false}>
-      <boxGeometry args={PIECE} />
-      <meshStandardMaterial color={color} roughness={0.6} />
-    </mesh>
-  );
+/** Centre and scale of a secret: wide (high and large) blending to close (at its anchor) as `toClose` goes 0 → 1. */
+function secretPlace(anchor: Vec3, toClose: number, out: Vector3): number {
+  out.set(anchor[0], anchor[1] + SECRET_WIDE.lift * (1 - toClose), anchor[2]);
+  return SECRET_WIDE.scale + (SECRET_CLOSE - SECRET_WIDE.scale) * toClose;
+}
+
+/** Where piece k's origin goes for a secret centred at `c` with `scale`: the centre when assembled, pushed out along
+ *  the piece's own direction by `spread` (each piece's geometry already sits in its quadrant). */
+function pieceHome(c: Vector3, scale: number, k: number, spread: number, out: Vector3): Vector3 {
+  const ang = Math.PI / 4 + (k * Math.PI) / 2;
+  const r = spread * SECRET.radius * scale;
+  // In the secret's plane: x across; the shape's "up" (0, 0, −y) tilted about X becomes (0, sin, −cos).
+  outward.set(Math.cos(ang) * r, Math.sin(ang) * r * Math.sin(SECRET_TILT), -Math.sin(ang) * r * Math.cos(SECRET_TILT));
+  return out.copy(c).add(outward);
+}
+
+const centre = new Vector3();
+
+/** 0 outside [a, d], 1 inside [b, c], eased in between. */
+function window4(j: number, a: number, b: number, c: number, d: number): number {
+  return smooth(ramp(j, a, b)) * (1 - smooth(ramp(j, c, d)));
 }
 
 /**
- * Your public pieces wait on the server's key store from the start: they were uploaded at install, which scene 1
- * shows inside the memory card (MemoryInset.tsx). Scene 2: your friend's public pieces come to your phone and four pieces lock
- * into a secret shape; an empty outline waits above your friend's phone. Scene 8: that outline fills in.
+ * Scene 2 and scene 8: the shared secret. The server's key store holds only public halves: yours (white) and your
+ * friend's (pale clay); they do not complete anything on their own. In scene 2 two pieces rise out of your phone
+ * (worked out with its private keys) and two come from your friend's public halves on the server; they lock into the
+ * secret above your phone. An outline of the same shape waits above your friend's phone. In scene 8 it fills in: two
+ * pieces from your friend's own key drawer, two from the capsule's header (`session.recipient`).
  */
 export function KeysAndSecret() {
-  const friendPub = useRef<(Mesh | null)[]>([]);
-  const fetched = useRef<(Mesh | null)[]>([]);
-  const secret = useRef<Group>(null);
-  const secretParts = useRef<(Mesh | null)[]>([]);
+  const halves = useKeyHalves();
+  const secretGeo = useSecretPieces();
+  const mats = useMemo(
+    () => ({
+      yours: new MeshStandardMaterial({ color: PUBLIC_YOURS, roughness: 0.45 }),
+      friend: new MeshStandardMaterial({ color: PUBLIC_FRIEND, roughness: 0.5 }),
+      secret: new MeshPhysicalMaterial({ color: SECRET_TONE, roughness: 0.38, metalness: 0.3, envMapIntensity: 1.1 }),
+      fill: new MeshPhysicalMaterial({ color: SECRET_TONE, roughness: 0.38, metalness: 0.3, envMapIntensity: 1.1 }),
+      ghost: new LineDashedMaterial({ color: neutral.graphite, dashSize: 0.07, gapSize: 0.05, transparent: true, opacity: 0.75 }),
+    }),
+    [],
+  );
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+
+  const yourPieces = useRef<(Mesh | null)[]>([]);
+  const fillPieces = useRef<(Mesh | null)[]>([]);
   const ghost = useRef<Group>(null);
-  const ghostFill = useRef<Mesh>(null);
+  const ghostLines = useRef<LineSegments>(null);
+  useEffect(() => void ghostLines.current?.computeLineDistances(), []);
 
   useFrame(() => {
     const j = journey.j;
-    FRIEND_SLOTS.forEach((slot, i) => {
-      const f = friendPub.current[i];
-      if (f) {
-        f.visible = true;
-        f.position.set(...slot);
-      }
-      // Copies of your friend's public pieces travel to your phone in scene 2.
-      const c = fetched.current[i];
-      if (c) {
-        const t = smooth(ramp(j, M.secretFetch, 2.5));
-        c.visible = j >= M.secretFetch - 0.02 && j < 2.52;
-        arc(slot, [ANCHORS.secretYours[0] + (i ? 0.25 : -0.25), ANCHORS.secretYours[1], ANCHORS.secretYours[2]], t, 7, c.position);
-      }
+
+    // Your secret: visible from the fetch until the message key is made from it in scene 3.
+    const show = smooth(ramp(j, M.secretFetch - 0.05, M.secretFetch + 0.05)) * (1 - smooth(ramp(j, M.keyDrop - 0.1, M.keyDrop + 0.05)));
+    const travel = smooth(ramp(j, M.secretFetch, 2.5));
+    const join = smooth(ramp(j, 2.48, M.secretBuilt));
+    const yourScale = secretPlace(ANCHORS.secretYours, smooth(ramp(j, 2.72, 2.95)), centre);
+    yourPieces.current.forEach((m, k) => {
+      if (!m) return;
+      m.visible = show > 0.001;
+      pieceHome(centre, yourScale, k, 0.9 * (1 - join), b);
+      // Even pieces come up out of your phone; odd ones fly over from your friend's public halves on the server.
+      const from = k % 2 === 0 ? YOUR_DRAWER : STORE_FRIEND[(k - 1) / 2]!;
+      const t = travel;
+      a.set(...from);
+      m.position.lerpVectors(a, b, t);
+      if (k % 2 === 1) m.position.y += Math.sin(Math.PI * t) * 6;
+      m.scale.setScalar(Math.max(0.001, show * yourScale * (0.6 + 0.4 * t)));
     });
 
-    // The secret shape above your phone: four pieces come together, then stay until the message key is made.
-    const s = secret.current;
-    if (s) {
-      const show = smooth(ramp(j, 2.42, 2.5)) * (1 - smooth(ramp(j, M.keyDrop - 0.1, M.keyDrop + 0.05)));
-      s.visible = show > 0.001;
-      s.scale.setScalar(Math.max(0.001, show));
-      const join = smooth(ramp(j, 2.45, M.secretBuilt));
-      secretParts.current.forEach((m, i) => {
-        if (!m) return;
-        const sx = i % 2 ? 1 : -1;
-        const sz = i < 2 ? -1 : 1;
-        const spread = 0.26 + (1 - join) * 0.6;
-        m.position.set(sx * spread, 0, sz * spread * 0.8);
-      });
-    }
-
-    // The outline above your friend's phone: empty until scene 8, then filled.
+    // Your friend's outline, then its fill in scene 8.
+    // Your friend's is large only while the camera is wide (scene 2, and scene 7 watching the receipt go home).
+    const wide = Math.max(window4(j, 2.15, 2.25, 2.7, 2.8), window4(j, 7.4, 7.48, 7.64, 7.72));
+    const friendScale = secretPlace(ANCHORS.secretFriend, 1 - wide, centre);
     const g = ghost.current;
     if (g) {
-      const show = smooth(ramp(j, 2.2, 2.4)) * (1 - smooth(ramp(j, M.decrypted + 0.1, M.decrypted + 0.4)));
-      g.visible = show > 0.001;
-      g.scale.setScalar(Math.max(0.001, show));
-      const fill = ghostFill.current;
-      if (fill) {
-        const f = smooth(ramp(j, M.glassFade + 0.05, M.secretComplete));
-        fill.visible = f > 0.001;
-        (fill.material as MeshStandardMaterial).opacity = f;
-      }
+      const s = smooth(ramp(j, 2.2, 2.4)) * (1 - smooth(ramp(j, M.secretComplete - 0.04, M.secretComplete)));
+      g.visible = s > 0.001;
+      g.position.copy(centre);
+      g.scale.setScalar(Math.max(0.001, s * friendScale));
     }
+    const fillT = smooth(ramp(j, M.glassFade, M.secretComplete));
+    const fillOut = 1 - smooth(ramp(j, M.decrypted + 0.1, M.decrypted + 0.4));
+    fillPieces.current.forEach((m, k) => {
+      if (!m) return;
+      m.visible = fillT > 0.001 && fillOut > 0.001;
+      pieceHome(centre, friendScale, k, 0, b);
+      const from = k % 2 === 0 ? FRIEND_DRAWER : ANCHORS.friendHome;
+      arc(from, [b.x, b.y, b.z], fillT, 0.6, m.position);
+      m.scale.setScalar(Math.max(0.001, friendScale * (0.5 + 0.5 * fillT) * fillOut));
+    });
   });
 
+  const tilt = [SECRET_TILT, 0, 0] as const;
   return (
     <>
-      {STORE_SLOTS.map((slot, i) => (
-        <mesh key={i} position={slot} castShadow>
-          <boxGeometry args={PIECE} />
-          <meshStandardMaterial color={PUBLIC} roughness={0.6} />
-        </mesh>
+      {STORE_YOURS.map((p, i) => (
+        <mesh key={`y${i}`} geometry={halves.pub} material={mats.yours} position={p} scale={STORE_SCALE} rotation-y={-0.08 + i * 0.05} castShadow receiveShadow />
       ))}
-      {FRIEND_SLOTS.map((_, i) => (
-        <group key={i}>
-          <Piece color={neutral.clay} refCb={(m) => void (friendPub.current[i] = m)} />
-          <Piece color={neutral.clay} refCb={(m) => void (fetched.current[i] = m)} />
-        </group>
+      {STORE_FRIEND.map((p, i) => (
+        <mesh key={`f${i}`} geometry={halves.pub} material={mats.friend} position={p} scale={STORE_SCALE} rotation-y={0.06 - i * 0.07} castShadow receiveShadow />
       ))}
-      <group ref={secret} position={ANCHORS.secretYours} visible={false}>
-        {[0, 1, 2, 3].map((i) => (
-          <mesh key={i} ref={(m) => void (secretParts.current[i] = m)} castShadow>
-            <boxGeometry args={[0.5, 0.5, 0.4]} />
-            <meshStandardMaterial color={i < 2 ? neutral.clay : SECRET_DARK} roughness={0.55} />
-          </mesh>
-        ))}
+      {[0, 1, 2, 3].map((k) => (
+        <mesh
+          key={`s${k}`}
+          ref={(m) => void (yourPieces.current[k] = m)}
+          geometry={secretGeo.pieces[k]}
+          material={mats.secret}
+          rotation={tilt}
+          castShadow
+          visible={false}
+        />
+      ))}
+      <group ref={ghost} rotation={tilt} visible={false}>
+        <lineSegments ref={ghostLines} geometry={secretGeo.outline} material={mats.ghost} />
       </group>
-      <group ref={ghost} position={ANCHORS.secretFriend} visible={false}>
-        <mesh>
-          <boxGeometry args={[1.06, 0.52, 0.86]} />
-          <meshStandardMaterial color={neutral.graphite} wireframe transparent opacity={0.55} />
-        </mesh>
-        <mesh ref={ghostFill} visible={false}>
-          <boxGeometry args={[1.02, 0.5, 0.82]} />
-          <meshStandardMaterial color={SECRET_DARK} roughness={0.55} transparent opacity={0} />
-        </mesh>
-      </group>
+      {[0, 1, 2, 3].map((k) => (
+        <mesh
+          key={`g${k}`}
+          ref={(m) => void (fillPieces.current[k] = m)}
+          geometry={secretGeo.pieces[k]}
+          material={mats.fill}
+          rotation={tilt}
+          castShadow
+          visible={false}
+        />
+      ))}
     </>
   );
 }

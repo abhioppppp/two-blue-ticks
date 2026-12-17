@@ -37,7 +37,7 @@ const OPENING_L = L - 2 * WALL;
 const BEZEL = 0.045;
 /** The display is exactly the screen canvas's aspect (lib/three/screenArt.ts), so the drawing is never stretched. */
 export const DISPLAY = { w: OPENING_W - 2 * BEZEL, h: (OPENING_W - 2 * BEZEL) * (1088 / 512) } as const;
-const DISPLAY_Y = GLASS_TOP + 0.0012;
+export const DISPLAY_Y = GLASS_TOP + 0.0012;
 /** Where the private keys live (scene 1 card, scene 8 cutaway). Local to the phone. */
 export const KEY_DRAWER = { at: [0.85, WALL + 0.1, -2.2] as Vec3, size: [0.95, 0.2, 0.75] as Vec3 };
 
